@@ -1,4 +1,4 @@
-const { BY_NAME: TYPES } = require('../../types');
+const { TYPES } = require('../../types');
 
 const { describeType } = require('../describe');
 
@@ -16,7 +16,7 @@ exports.__metadata = {
 }
 
 function listAttributes() {
-    return Object.values(TYPES)
+    return TYPES
         .map(describeType)
         .sort((a, b) => a.name.localeCompare(b.name))
         ;

@@ -209,13 +209,6 @@ describe('gell-aws-dynamodb stores', function() {
             assert.strictEqual(sent.length, 0);
         })
 
-        it('fails an assert for a definition with a parameter type that is not defined', function() {
-            const bad = { name: 'unittest.bad', parameters: { to: 'email' }, query: {} };
-
-            assert.throws(() => store.queries.register(bad), /query parameter type is not defined \(query=unittest.bad; parameter=to; type=email\)/);
-            assert.throws(() => store.operations.register(bad), /operation parameter type is not defined \(operation=unittest.bad/);
-        })
-
         it('fails an assert for a named query or operation that is not registered', async function() {
             assert.throws(() => store.page('unittest.none'), /no named query \(name=unittest.none\) defined/);
 

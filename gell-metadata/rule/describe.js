@@ -1,4 +1,4 @@
-const { BY_NAME: TYPES } = require('../types');
+const { TYPES } = require('../types');
 
 /**
  * The TYPE that defines a rule of TYPE: TYPE itself (own, or overriding its parent's), or the ancestor it inherits
@@ -7,7 +7,7 @@ const { BY_NAME: TYPES } = require('../types');
  * NOTE: gell-domain's compileType gives a TYPE its parent's rules by reference, so a rule it inherits is the same object as its parent's
  */
 function definedBy(TYPE, ruleName) {
-    const parent = TYPE.extends && TYPES[TYPE.extends];
+    const parent = TYPE.extends && TYPES.find(({ name }) => name === TYPE.extends);
 
     if (!parent || TYPE.rules[ruleName] !== parent.rules[ruleName]) return TYPE.name;
 

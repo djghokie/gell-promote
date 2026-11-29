@@ -50,10 +50,6 @@ KINDS.forEach(({ kind, fn }) => {
                 assert.throws(() => registry.register({ description: 'no name' }), /must define "name" attribute/);
             })
 
-            it('names definitions "definition" by default', function() {
-                assert.throws(() => new Registry().register({ name: 'unittest.bad', parameters: { to: 'email' } }), /definition parameter type is not defined \(definition=unittest.bad; parameter=to; type=email\)/);
-            })
-
             it('rejects a duplicate name', function() {
                 registry.register(definition('unittest.one'));
 
@@ -61,13 +57,6 @@ KINDS.forEach(({ kind, fn }) => {
                     () => registry.register(definition('unittest.one')),
                     /\(name=unittest.one\) is already registered/
                 );
-            })
-
-            it('fails an assert for a parameter type that is not defined', function() {
-                const bad = definition('unittest.bad', { parameters: { to: { type: 'email' } } });
-
-                assert.throws(() => registry.register(bad), e => e.name === 'AssertionError' && new RegExp(`${kind} parameter type is not defined \\(${kind}=unittest.bad; parameter=to; type=email\\)`).test(e.message));
-                assert.strictEqual(registry.get('unittest.bad'), undefined);
             })
         })
 

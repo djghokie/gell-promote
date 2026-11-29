@@ -3,7 +3,9 @@ const _ = require('lodash');
 
 const { validateValue } = require('gell-domain/type/javascript');
 
-const { BY_NAME: TYPES, RESERVED } = require('../../types');
+const { TYPES } = require('../../types');
+
+const RESERVED = ['messages', 'items'];
 
 exports.__metadata = {
     name: 'gell.domain.attribute.validate',
@@ -67,9 +69,11 @@ exports.effect = async function({ params={}, deps }) {
 
     assert(name, 'name is required');
 
-    if (!Object.hasOwn(TYPES, name)) return;
+    const TYPE = TYPES.find(TYPE => TYPE.name === name);
 
-    return validate(TYPES[name], value, parseRules(rules));
+    if (!TYPE) return;
+
+    return validate(TYPE, value, parseRules(rules));
 }
 
 /**

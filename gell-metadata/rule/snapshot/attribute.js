@@ -1,6 +1,6 @@
 const assert = require('assert');
 
-const { BY_NAME: TYPES } = require('../../types');
+const { TYPES } = require('../../types');
 
 const { describeType } = require('../describe');
 
@@ -26,9 +26,11 @@ exports.effect = async function({ params={}, deps }) {
 
     assert(name, 'name is required');
 
-    if (!Object.hasOwn(TYPES, name)) return;
+    const TYPE = TYPES.find(TYPE => TYPE.name === name);
 
-    return describeType(TYPES[name]);
+    if (!TYPE) return;
+
+    return describeType(TYPE);
 }
 
 /**

@@ -2,9 +2,6 @@ const assert = require('assert');
 
 const State = require('gell-state').default;
 
-const { compileParams } = require('gell-domain/event/compiler');
-const { BY_NAME: TYPES } = require('./types');
-
 /**
  * Registry of named definitions ({ name, description, parameters, ... }), e.g. a store's named queries or operations
  *  - kind names the definitions in messages (e.g. 'query', 'operation')
@@ -26,10 +23,6 @@ class Registry extends State {
 
         assert(name, `${kind} must define "name" attribute to be registered`);
         assert(!this.get(name), `${kind} (name=${name}) is already registered`);
-
-        Object.values(compileParams(def.parameters)).forEach(({ name: parameter, type }) => {
-            assert(TYPES[type], `${kind} parameter type is not defined (${kind}=${name}; parameter=${parameter}; type=${type})`);
-        });
 
         this.set(name, def);
     }
