@@ -1,6 +1,7 @@
 const assert = require('assert');
 
 const { MockTable } = require('gell-aws-dynamodb/ut/toolbox');
+const { compile } = require('gell-domain/type/compiler');
 
 const Store = require('../../gell-aws-dynamodb/store');
 const MockStore = require('../../gell-aws-dynamodb/mock/store');
@@ -28,22 +29,26 @@ const OPERATION = {
     },
 };
 
+// NOTE: the test is the application: it compiles the param types the stores validate against
+const TYPES = compile();
+
 function isInvalid(property, rule) {
     return e => e.name === 'ObjectValidationError' && e.errors.some(error => error.property === property && error.rule === rule);
 }
 
 describe('gell-aws-dynamodb stores', function() {
     describe('store (DynamoDB, single table)', function() {
-        let store, table, sent;
+        let store, table, sent, singletons;
 
         beforeEach(function() {
             table = new MockTable();
             sent = [];
 
-            const singletons = {
+            singletons = {
                 'table.unittest': table,
                 dynamodb: { send: async command => sent.push(command) },
                 logger: { info() {}, warn() {}, error() {}, debug() {} },
+                TYPES,
             };
             const deps = {
                 resolveSingle: name => singletons[typeof name === 'string' ? name : name.name],
@@ -184,6 +189,18 @@ describe('gell-aws-dynamodb stores', function() {
             assert.strictEqual(sent.length, 0);
         })
 
+        it('commits a named operation request as sent without TYPES', async function() {
+            delete singletons.TYPES;
+
+            const $txn = store.write();
+            $txn.next({ name: OPERATION.name, key: { type: 'T', id: '1' }, ts: 'someday' });
+            await $txn.return().value;
+
+            const [{ Update }] = sent[0].input.TransactItems;
+
+            assert.deepStrictEqual(Update.ExpressionAttributeValues, { ':ts': 'someday' });
+        })
+
         it('commits a copy of a static operation command', async function() {
             const command = { Update: { UpdateExpression: 'SET done=:done', ExpressionAttributeValues: { ':done': true } } };
             store.operations.register({ name: 'unittest.done', operation: command });
@@ -221,7 +238,7 @@ describe('gell-aws-dynamodb stores', function() {
         let store;
 
         beforeEach(async function() {
-            store = new MockStore('type', 'id');
+            store = new MockStore('type', 'id', { resolveSingle: name => (typeof name === 'string' ? name : name.name) === 'TYPES' ? TYPES : undefined });
             store.queries.register(QUERY);
             store.operations.register(OPERATION);
 
@@ -285,6 +302,18 @@ describe('gell-aws-dynamodb stores', function() {
             $txn.next({ name: OPERATION.name, key: { type: 'GELLO', id: '1' }, ts: null });
 
             await assert.rejects(async () => $txn.return().value, isInvalid('ts', 'required'));
+        })
+
+        it('runs a named operation modify with its request as sent without TYPES', async function() {
+            const untyped = new MockStore('type', 'id');
+            untyped.operations.register(OPERATION);
+            await untyped.save({ type: 'GELLO', id: '1' });
+
+            const $txn = untyped.write();
+            $txn.next({ name: OPERATION.name, key: { type: 'GELLO', id: '1' }, ts: 'someday' });
+            await $txn.return().value;
+
+            assert.strictEqual(untyped.select({ id: '1' })[0].ts, 'someday');
         })
 
         it('fails to commit a named operation that does not define modify', async function() {

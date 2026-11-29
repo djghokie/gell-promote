@@ -1,5 +1,3 @@
-const { TYPES } = require('../../types');
-
 const { describeType } = require('../describe');
 
 exports.__metadata = {
@@ -15,9 +13,11 @@ exports.__metadata = {
     }
 }
 
-function listAttributes() {
+function listAttributes(deps) {
+    const TYPES = deps.resolveSingle('TYPES');
+
     return TYPES
-        .map(describeType)
+        .map(TYPE => describeType(TYPE, TYPES))
         .sort((a, b) => a.name.localeCompare(b.name))
         ;
 }
@@ -27,7 +27,7 @@ exports.effect = async function({ params={}, deps }) {
 
     logger.info('executing effect (name="gell.domain.attributes")');
 
-    return listAttributes();
+    return listAttributes(deps);
 }
 
 exports.api = async function({ params={}, deps }) {
@@ -35,5 +35,5 @@ exports.api = async function({ params={}, deps }) {
 
     logger.info('executing api (name="gell.domain.attributes")');
 
-    return listAttributes();
+    return listAttributes(deps);
 }

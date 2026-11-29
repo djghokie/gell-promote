@@ -19,7 +19,7 @@ describe('gell-document', function() {
         const types = new Types();
         types.register(document.TYPE, document.model, 'TENANT');
 
-        const store = new MockStore('type', 'id');
+        const store = new MockStore('type', 'id', this.deps);
 
         this.deps.define('types', types);
         this.deps.define('store', store);

@@ -55,7 +55,7 @@ describe('event generation utility', function() {
     before(runtime.beforeAll);
 
     beforeEach(function() {
-        store = new MockStore();
+        store = new MockStore('id', undefined, this.deps);
 	    store.operations.registerModule(sessionOperations);  // NOTE: named operation not working for some reaons
 
         this.deps.define('store', store);

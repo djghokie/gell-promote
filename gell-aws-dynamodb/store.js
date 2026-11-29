@@ -11,7 +11,6 @@ const page = require('gell-aws-dynamodb/toolbox/page');
 const { compileParams } = require('gell-domain/event/compiler');
 const { validate } = require('gell-domain/type/javascript');
 
-const { TYPES } = require('../gell-metadata/types');
 
 const queries = require('./toolbox/queries');
 const write = require('./item/write');
@@ -64,7 +63,7 @@ module.exports = class extends Store {
         assert(def, `no named query (name=${namedQuery}) defined`);
 
         assert(def.query, `named query (name=${namedQuery}) does not define a DynamoDB implementation`);
-        const coerced = validate(args, compileParams(def.parameters), TYPES);
+        const coerced = validate(args, compileParams(def.parameters), this._deps.resolveSingle('TYPES'));
         const q = typeof def.query === 'function' ? def.query(coerced) : def.query;
         assert(q, `query (name=${namedQuery}) does not resolve to a toolbox query`);
 
@@ -89,7 +88,8 @@ module.exports = class extends Store {
     }
 
     write() {
-        const [$txn] = init(write(this.tableDef.name, this._deps, { operations: this.operations }));
+        const TYPES = this._deps.resolveSingle({ name: 'TYPES', optional: true });
+        const [$txn] = init(write(this.tableDef.name, this._deps, { operations: this.operations, TYPES }));
 
         return $txn;
     }

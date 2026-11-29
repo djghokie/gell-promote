@@ -19,7 +19,7 @@ function configureEvents() {
 }
 
 function setupStore() {
-    const store = new MockStore();
+    const store = new MockStore('id', undefined, this.deps);
     [sessionQueries, activeQueries, activityQueries].forEach(mod => store.queries.registerModule(mod));
     
     this.deps.define('store', store);

@@ -6,12 +6,11 @@ const { State } = require('gell');
 const { compileParams } = require('gell-domain/event/compiler');
 const { validate } = require('gell-domain/type/javascript');
 
-const { TYPES } = require('../../gell-metadata/types');
 
 /**
  * NOTE: gell-promote copy of gell-aws-dynamodb mock/write: namedOperation runs a named operation definition's modify
- * with the request validated and coerced against its parameters (gell-domain/type/javascript validate; an
- * ObjectValidationError lists every failing parameter), looking definitions up in the store's registry
+ * with the request validated and coerced against its parameters when options.TYPES is given (gell-domain/type/javascript
+ * validate; an ObjectValidationError lists every failing parameter), looking definitions up in the store's registry
  * (options.operations: store.operations, a gell-metadata Registry)
  */
 /**
@@ -31,11 +30,13 @@ const { TYPES } = require('../../gell-metadata/types');
  * 		- condition check
  * 
  * @param {*} store 
+ * @param {*} options { operations, TYPES }: the store's operation registry, and (optional) the application's compiled
+ *   types a named operation's request is validated against
  * @returns 
  */
 module.exports = function* write(store, options) {
 	assert(store, 'store is required')
-	const { operations: operations_ } = options || {};
+	const { operations: operations_, TYPES } = options || {};
 	assert(operations_, 'options.operations is required');
 
 	const state = new State();
@@ -101,7 +102,8 @@ module.exports = function* write(store, options) {
 
 		assert(def.modify, `named operation (name=${request.name}) does not define modify`);
 
-		return def.modify(item, validate(request, compileParams(def.parameters), TYPES));
+		// NOTE: the request is validated (and coerced) only when the store has the application's compiled types
+		return def.modify(item, TYPES ? validate(request, compileParams(def.parameters), TYPES) : request);
 	}
 
 	const OPERATIONS = {

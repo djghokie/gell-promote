@@ -2,6 +2,8 @@ const assert = require('assert');
 
 const runtime = require('gell-runtime/mocha');
 
+const { compile } = require('gell-domain/type/compiler');
+
 const Store = require('../../../gell-aws-dynamodb/mock/store');
 
 const queryRunSnapshot = require('../../../gell-aws-dynamodb/action/run');
@@ -30,12 +32,14 @@ describe('gell-aws-dynamodb query run', function() {
     before(runtime.beforeAll);
 
     beforeEach(async function() {
-        const store = new Store('type', 'id');
+        const store = new Store('type', 'id', this.deps);
         store.queries.registerModule(QUERIES);
 
         for (const rank of [1, 2, 3]) await store.save({ type: 'UNITTEST#ITEM', id: `item-${rank}`, rank });
 
         this.deps.define('store', store);
+        // NOTE: the test is the application: it compiles the param types (TYPES) its store's named queries validate against
+        this.deps.define('TYPES', compile());
     })
 
     describe('store.query.run', function() {

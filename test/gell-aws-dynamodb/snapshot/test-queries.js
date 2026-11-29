@@ -29,7 +29,7 @@ describe('gell-aws-dynamodb named query snapshots', function() {
     before(runtime.beforeAll);
 
     beforeEach(async function() {
-        const store = new Store('type', 'id');
+        const store = new Store('type', 'id', this.deps);
         store.queries.registerModule(QUERIES);
 
         for (const rank of [1, 2, 3]) await store.save({ type: 'UNITTEST#ITEM', id: `item-${rank}`, rank });

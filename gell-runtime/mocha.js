@@ -19,6 +19,9 @@ const transactionMiddleware = require('../gell-aws-dynamodb/middleware/transacti
 
 const { compile } = require('gell-domain/type/compiler');
 
+// NOTE: a unit test app's compiled param types: the standard types (an app compiles its own, see deps TYPES)
+const TYPES = compile();
+
 /**
  * Mocha runtime for unit tests: dispatches events the way a Next.js app's API routes do
  *
@@ -49,7 +52,7 @@ exports.MIDDLEWARE = [
     stereotypeMiddleware,
     attributeMiddleware,
     // NOTE: the app provides the param types; a unit test app has the standard types
-    argumentMiddleware(compile()),
+    argumentMiddleware(TYPES),
     transactionMiddleware,
 ];
 
@@ -67,6 +70,9 @@ exports.beforeAll = function() {
         logger,
 
         types: this.types,
+
+        // NOTE: the app's compiled param types, for code that validates against them (e.g. a store's named queries)
+        TYPES,
 
         // NOTE: regular routes resolve in the catalogs above; stereotyped routes (EXTENSION$stereotype.event#trigger)
         // through the stereotypes dependency (optional; see gell-stereotype/ut/mocha)

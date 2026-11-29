@@ -5,6 +5,8 @@ const runtime = require('gell-runtime/mocha');
 const sessionQueries = require('../../../gell-session/dynamodb/queries');
 const activityQueries = require('gell-session/dynamodb/activity/queries');
 
+const { compile } = require('gell-domain/type/compiler');
+
 const MockStore = require('../../../gell-aws-dynamodb/mock/store');
 const { Types } = require('../../../gell-discover/domain/types');
 
@@ -31,12 +33,14 @@ describe('gell-namespace TENANT administration', function() {
         types.register(note.TYPE, note.model, 'TENANT');
         types.register(member.TYPE, member.model, 'APPLICATION');
 
-        const store = new MockStore('type', 'id');
+        const store = new MockStore('type', 'id', this.deps);
         store.queries.registerModule(sessionQueries);
         store.queries.registerModule(activityQueries);
 
         this.deps.define('types', types);
         this.deps.define('store', store);
+        // NOTE: the test is the application: it compiles the param types (TYPES) its store's named queries validate against
+        this.deps.define('TYPES', compile());
         this.deps.alias('store', 'sessionStore');
         this.store = store;
 

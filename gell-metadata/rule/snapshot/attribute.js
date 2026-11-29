@@ -1,7 +1,5 @@
 const assert = require('assert');
 
-const { TYPES } = require('../../types');
-
 const { describeType } = require('../describe');
 
 exports.__metadata = {
@@ -18,7 +16,7 @@ exports.__metadata = {
 }
 
 exports.effect = async function({ params={}, deps }) {
-    const { logger } = deps.resolve('logger');
+    const { logger, TYPES } = deps.resolve('logger', 'TYPES');
 
     logger.info('executing effect (name="gell.domain.attribute")');
 
@@ -30,7 +28,7 @@ exports.effect = async function({ params={}, deps }) {
 
     if (!TYPE) return;
 
-    return describeType(TYPE);
+    return describeType(TYPE, TYPES);
 }
 
 /**

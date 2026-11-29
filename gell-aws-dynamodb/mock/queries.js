@@ -6,7 +6,6 @@ const { State } = require('gell');
 const { compileParams } = require('gell-domain/event/compiler');
 const { validate } = require('gell-domain/type/javascript');
 
-const { TYPES } = require('../../gell-metadata/types');
 
 /**
  * NOTE: gell-promote copy of gell-aws-dynamodb mock/queries: runs a named query definition's filter with the args
@@ -24,8 +23,9 @@ const { TYPES } = require('../../gell-metadata/types');
  * 
  * @param {*} queries_ the store's query registry (gell-metadata Registry)
  * @param {*} items 
+ * @param {*} deps resolves the application's compiled types (TYPES) a named query's args are validated against
  */
-module.exports = function* queries(queries_, items) {
+module.exports = function* queries(queries_, items, deps) {
 	assert(queries_, 'queries_ is required');
 	assert(_.isArray(items), 'queries future requires items array');
 
@@ -39,7 +39,9 @@ module.exports = function* queries(queries_, items) {
 
 		assert(def.filter, `named query (name=${namedQuery}) does not define a filter`);
 
-		const result = def.filter(items, validate(queryArgs, compileParams(def.parameters), TYPES));
+		assert(deps, `deps is required to run a named query (name=${namedQuery})`);
+
+		const result = def.filter(items, validate(queryArgs, compileParams(def.parameters), deps.resolveSingle('TYPES')));
 
 		if (_.isUndefined(result)) return;  // WIP: is this right?
 		if (_.isArray(result)) return result.values();

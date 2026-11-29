@@ -3,6 +3,8 @@ const activityQueries = require('gell-session/dynamodb/activity/queries');
 const sessionOperations = require('gell-session/dynamodb/operations');
 
 
+const { compile } = require('gell-domain/type/compiler');
+
 const MockStore = require('../../gell-aws-dynamodb/mock/store');
 const discover = require('../../gell-discover/node');
 const { Types } = require('../../gell-discover/domain/types');
@@ -24,11 +26,13 @@ exports.beforeEach = function() {
     types.register(execution.TYPE, execution.model, 'ECOSYSTEM');
     types.set('namespace', NAMESPACE, 'ECOSYSTEM');
 
-    const store = new MockStore('type', 'id');
+    const store = new MockStore('type', 'id', this.deps);
     [sessionQueries, activityQueries, jobQueries].forEach(mod => store.queries.registerModule(mod));
     store.operations.registerModule(sessionOperations);
 
     this.deps.define('types', types);
+    // NOTE: the test is the application: it compiles the param types (TYPES) its store's named queries validate against
+    this.deps.define('TYPES', compile());
     this.deps.define('store', store);
     this.deps.alias('store', 'sessionStore');
     this.deps.define('jobs', {});

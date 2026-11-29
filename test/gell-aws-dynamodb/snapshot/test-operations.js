@@ -27,7 +27,7 @@ describe('gell-aws-dynamodb named operation snapshots', function() {
     before(runtime.beforeAll);
 
     beforeEach(function() {
-        const store = new Store('type', 'id');
+        const store = new Store('type', 'id', this.deps);
         store.operations.registerModule(OPERATIONS);
 
         this.deps.define('store', store);

@@ -47,7 +47,7 @@ describe('tenant context middleware', function() {
         const types = new Types();
         types.register(tenant.TYPE, tenant.model);
 
-        const store = new MockStore('type', 'id');
+        const store = new MockStore('type', 'id', this.deps);
 
         this.deps.define('types', types);
         this.deps.define('store', store);

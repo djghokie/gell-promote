@@ -3,8 +3,6 @@ const _ = require('lodash');
 
 const { validateValue } = require('gell-domain/type/javascript');
 
-const { TYPES } = require('../../types');
-
 const RESERVED = ['messages', 'items'];
 
 exports.__metadata = {
@@ -61,7 +59,7 @@ function validate(TYPE, value, validate={}) {
 }
 
 exports.effect = async function({ params={}, deps }) {
-    const { logger } = deps.resolve('logger');
+    const { logger, TYPES } = deps.resolve('logger', 'TYPES');
 
     logger.info('executing effect (name="gell.domain.attribute.validate")');
 

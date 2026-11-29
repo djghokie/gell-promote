@@ -23,7 +23,7 @@ function setupTypes(deps) {
 }
 
 function setupStore(deps) {
-    const store = new MockStore();
+    const store = new MockStore('id', undefined, deps);
     [sessionQueries, activityQueries].forEach(mod => store.queries.registerModule(mod));
 
     deps.define('store', store);

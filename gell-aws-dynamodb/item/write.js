@@ -8,11 +8,10 @@ const { TransactWriteCommand } = require("@aws-sdk/lib-dynamodb");
 const { compileParams } = require('gell-domain/event/compiler');
 const { validate } = require('gell-domain/type/javascript');
 
-const { TYPES } = require('../../gell-metadata/types');
 
 /**
  * NOTE: gell-promote copy of gell-aws-dynamodb item/write: namedOperation runs a named operation definition with the
- * request validated and coerced against its parameters (gell-domain/type/javascript validate; an ObjectValidationError lists
+ * request validated and coerced against its parameters when options.TYPES is given (gell-domain/type/javascript validate; an ObjectValidationError lists
  * every failing parameter), looking definitions up in the store's registry (options.operations: store.operations, a
  * gell-metadata Registry); a definition declares its command as operation (the command, or a function of the request)
  */
@@ -29,13 +28,16 @@ const { TYPES } = require('../../gell-metadata/types');
  * 
  * @param {*} tableName 
  * @param {*} deps 
- * @param {*} options { operations }: the store's operation registry (gell-discover Operations)
+ * @param {*} options { operations, TYPES }
+ *  - operations: the store's operation registry (gell-discover Operations)
+ *  - TYPES (optional): the application's compiled types; a named operation's request is validated (and coerced)
+ *    against its parameters only when given
  * @returns 
  */
 module.exports = function* write(tableName, deps, options={}) {
 	assert(_.isString(tableName), 'tableName is required');
 	assert(deps, 'deps is required');
-	const { operations: operations_ } = options;
+	const { operations: operations_, TYPES } = options;
 	assert(operations_, 'options.operations is required');
 
 	const state = new State();
@@ -134,7 +136,7 @@ module.exports = function* write(tableName, deps, options={}) {
 
 		assert(def.operation, `named operation (name=${request.name}) does not define a DynamoDB implementation`);
 
-		const coerced = validate(request, compileParams(def.parameters), TYPES);
+		const coerced = TYPES ? validate(request, compileParams(def.parameters), TYPES) : request;
 		const operation = typeof def.operation === 'function' ? def.operation(coerced) : def.operation;
 
 		// NOTE: the command and its body are copied, as explicit fills in the body (Key, TableName); a static operation
