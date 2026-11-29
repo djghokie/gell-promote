@@ -1,4 +1,4 @@
-const { BY_NAME: TYPES } = require('../../types');
+const { BY_NAME: TYPES } = require('../types');
 
 /**
  * The TYPE that defines a rule of TYPE: TYPE itself (own, or overriding its parent's), or the ancestor it inherits

@@ -3,7 +3,7 @@ const _ = require('lodash');
 
 const { validateValue } = require('gell-domain/type/javascript');
 
-const { BY_NAME: TYPES, RESERVED } = require('../../../types');
+const { BY_NAME: TYPES, RESERVED } = require('../../types');
 
 exports.__metadata = {
     name: 'gell.domain.attribute.validate',

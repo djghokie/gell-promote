@@ -1,7 +1,7 @@
 const assert = require('assert');
 
 exports.__metadata = {
-    name: 'gell.domain.type.items',
+    name: 'store.items',
     description: 'returns all items of a registered domain TYPE',
     triggers: {
         effect: {
@@ -29,7 +29,7 @@ exports.effect = async function({ params={}, deps }) {
     const { logger, store } = deps.resolve('logger', 'store');
     const types = deps.resolveSingle({ name: 'types', optional: true });
 
-    logger.info('executing effect (name="gell.domain.type.items")');
+    logger.info('executing effect (name="store.items")');
 
     const { name, namespace } = params;
 

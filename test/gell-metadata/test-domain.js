@@ -8,16 +8,16 @@ const { Types } = require('../../gell-discover/domain/types');
 const tenant = require('../../gell-namespace/domain/tenant');
 
 const note = require('./modules/domain/note');
-const typesSnapshot = require('../../gell-metadata/domain/type/snapshot/types');
-const typeSnapshot = require('../../gell-metadata/domain/type/snapshot/type');
-const itemsSnapshot = require('../../gell-metadata/domain/type/snapshot/items');
-const attributesSnapshot = require('../../gell-metadata/dispatch/rule/snapshot/attributes');
-const attributeSnapshot = require('../../gell-metadata/dispatch/rule/snapshot/attribute');
-const attributeValidateSnapshot = require('../../gell-metadata/dispatch/rule/snapshot/validate');
-const actionsSnapshot = require('../../gell-metadata/dispatch/action/snapshot/actions');
-const snapshotsSnapshot = require('../../gell-metadata/dispatch/snapshot/snapshot/snapshots');
-const actionSnapshot = require('../../gell-metadata/dispatch/action/snapshot/action');
-const snapshotSnapshot = require('../../gell-metadata/dispatch/snapshot/snapshot/snapshot');
+const typesSnapshot = require('../../gell-metadata/type/snapshot/types');
+const typeSnapshot = require('../../gell-metadata/type/snapshot/type');
+const attributesSnapshot = require('../../gell-metadata/rule/snapshot/attributes');
+const attributeSnapshot = require('../../gell-metadata/rule/snapshot/attribute');
+const attributeValidateSnapshot = require('../../gell-metadata/rule/snapshot/validate');
+const actionsSnapshot = require('../../gell-metadata/event/snapshot/actions');
+const snapshotsSnapshot = require('../../gell-metadata/event/snapshot/snapshots');
+const actionSnapshot = require('../../gell-metadata/event/snapshot/action');
+const snapshotSnapshot = require('../../gell-metadata/event/snapshot/snapshot');
+const itemsSnapshot = require('../../gell-aws-dynamodb/snapshot/items');
 const queriesSnapshot = require('../../gell-aws-dynamodb/snapshot/queries');
 const queryRunSnapshot = require('../../gell-aws-dynamodb/action/run');
 const operationsSnapshot = require('../../gell-aws-dynamodb/snapshot/operations');
@@ -154,7 +154,7 @@ describe('gell-metadata', function() {
         })
     })
 
-    describe('gell.domain.type.items', function() {
+    describe('store.items', function() {
         async function saveNote(title) {
 
         }

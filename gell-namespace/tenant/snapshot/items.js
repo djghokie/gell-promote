@@ -1,12 +1,10 @@
 const assert = require('assert');
 
 const tenantLookup = require('./tenant');
-const member = require('../../../gell-web/member/domain/member');
-
-const typeItems = require('../../../gell-metadata/domain/type/snapshot/items');
 
 // NOTE: name of the namespace TENANT-scoped types are registered with (<prefix>-integration/domain/types.js)
 const NAMESPACE = 'TENANT';
+const MEMBER_TYPE = 'WEB#MEMBER';
 
 exports.__metadata = {
     name: 'gell.tenant.items',
@@ -16,6 +14,17 @@ exports.__metadata = {
             params: { id: 'string' }
         }
     }
+}
+
+async function fetchTypeItems(name, namespace, deps) {
+    const { logger, store } = deps.resolve('logger', 'store');
+    const types = deps.resolveSingle({ name: 'types', optional: true });
+
+    if (!types || !types.get(name)) return;
+
+    const type = namespace ? `${namespace}${types.delimeter}${name}` : types.name(name);
+
+    return store.drain('sessions.activity.type', { type });
 }
 
 /**
@@ -35,7 +44,7 @@ async function fetchItems(namespaceId, deps) {
     const items$ = [];
 
     for (const name of names) {
-        const typeItems$ = await typeItems.effect({ params: { name, namespace: namespaceId }, deps });
+        const typeItems$ = await fetchTypeItems(name, namespaceId, deps);
 
         logger.info(`loaded tenant items (namespace=${namespaceId}; type=${name}; count=${typeItems$.length})`);
 
@@ -53,7 +62,7 @@ async function fetchMembers(tenantId, application, deps) {
     const { store } = deps.resolve('store');
     const types = deps.resolveSingle({ name: 'types', optional: true });
 
-    const type = types ? types.name(member.TYPE, application?.id) : member.TYPE;
+    const type = types ? types.name(MEMBER_TYPE, application?.id) : MEMBER_TYPE;
 
     return store.drain('session.children', { type, parentId: tenantId });
 }

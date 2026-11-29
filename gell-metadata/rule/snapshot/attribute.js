@@ -1,6 +1,6 @@
 const assert = require('assert');
 
-const { BY_NAME: TYPES } = require('../../../types');
+const { BY_NAME: TYPES } = require('../../types');
 
 const { describeType } = require('../describe');
 
