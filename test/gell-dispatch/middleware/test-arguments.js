@@ -1,10 +1,14 @@
 const assert = require('assert');
 const _ = require('lodash');
 
+const runtime = require('gell-runtime/mocha');
+
 const middleware = require('../../../gell-dispatch/middleware/arguments');
 
 describe('arguments middleware', function() {
     let event, resume, resumed;
+
+    before(runtime.beforeAll);
 
     beforeEach(function() {
         event = {
@@ -14,7 +18,8 @@ describe('arguments middleware', function() {
                     params: {}
                 }
             },
-            params: {}
+            params: {},
+            deps: this.deps
         };
 
         resume = function() {
