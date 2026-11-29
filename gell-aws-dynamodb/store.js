@@ -8,8 +8,10 @@ const Store = require('gell-aws-dynamodb/store/single');
 const { Registry } = require('../gell-metadata/registry');
 const page = require('gell-aws-dynamodb/toolbox/page');
 
-const { compileParams } = require('../gell-event/binding/compiler');
-const { object } = require('../gell-dispatch/validate');
+const { compileParams } = require('gell-domain/event/compiler');
+const { validate } = require('gell-domain/type/javascript');
+
+const { TYPES } = require('../gell-metadata/types');
 
 const queries = require('./toolbox/queries');
 const write = require('./item/write');
@@ -19,7 +21,7 @@ const write = require('./item/write');
  *  - store.queries (gell-discover Queries) and store.operations (gell-discover Operations): register definitions on
  *    them (e.g. store.queries.registerModule(queries)), which asserts their parameter types
  *  - query, find, drain and page run a definition's query, and a transaction's named operation its operation, with
- *    the args validated and coerced against the definition's parameters (gell-dispatch/validate object)
+ *    the args validated and coerced against the definition's parameters (gell-domain/type/javascript validate)
  *
  * a named query: { name, description, parameters, query, filter }
  *  - query: the DynamoDB (dynamodb-toolbox) query, or a function of the args that returns it
@@ -62,7 +64,7 @@ module.exports = class extends Store {
         assert(def, `no named query (name=${namedQuery}) defined`);
 
         assert(def.query, `named query (name=${namedQuery}) does not define a DynamoDB implementation`);
-        const coerced = object(args, compileParams(def.parameters));
+        const coerced = validate(args, compileParams(def.parameters), TYPES);
         const q = typeof def.query === 'function' ? def.query(coerced) : def.query;
         assert(q, `query (name=${namedQuery}) does not resolve to a toolbox query`);
 

@@ -5,12 +5,14 @@ const { State } = require('gell');
 
 const { query } = require('gell-aws-dynamodb/toolbox/stream');
 
-const { compileParams } = require('../../gell-event/binding/compiler');
-const { object } = require('../../gell-dispatch/validate');
+const { compileParams } = require('gell-domain/event/compiler');
+const { validate } = require('gell-domain/type/javascript');
+
+const { TYPES } = require('../../gell-metadata/types');
 
 /**
  * NOTE: gell-promote copy of gell-aws-dynamodb toolbox/queries: runs a named query definition on its args, validated
- * and coerced against its parameters (gell-dispatch/validate object), looking definitions up in the store's registry (store.queries, a gell-discover
+ * and coerced against its parameters (gell-domain/type/javascript validate), looking definitions up in the store's registry (store.queries, a gell-discover
  * Queries)
  */
 module.exports = function* queries(queries_, deps) {
@@ -28,7 +30,7 @@ module.exports = function* queries(queries_, deps) {
 		assert(def, `no named query (name=${namedQuery}) defined`);
 
 		assert(def.query, `named query (name=${namedQuery}) does not define a DynamoDB implementation`);
-		const coerced = object(queryArgs, compileParams(def.parameters));
+		const coerced = validate(queryArgs, compileParams(def.parameters), TYPES);
 		const q = typeof def.query === 'function' ? def.query(coerced) : def.query;
 		assert(q, `query (name=${namedQuery}) does not resolve to a toolbox query`);
 

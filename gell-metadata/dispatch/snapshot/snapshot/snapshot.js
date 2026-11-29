@@ -1,6 +1,6 @@
 const assert = require('assert');
 
-const { describe } = require('../../../../gell-event/binding/compiler');
+const { describe } = require('gell-domain/event/compiler');
 
 exports.__metadata = {
     name: 'gell.domain.snapshot',

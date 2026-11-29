@@ -287,13 +287,6 @@ describe('arguments middleware', function() {
             await accepts('Abc');
         })
 
-        it('pattern must be a string (a RegExp is a metadata error)', async function() {
-            spec({ pattern: /^\d+$/ });
-            event.params.title = '123';
-
-            await assert.rejects(async () => middleware(event, resume), e => e.name === 'AssertionError' && /rule argument is not a valid string \(type=string; rule=pattern/.test(e.message));
-        })
-
         it('reports only the first failing rule of an argument', async function() {
             spec({ minLength: 3, pattern: '^[A-Z]' });
 
@@ -457,6 +450,13 @@ describe('arguments middleware', function() {
             event.params.size = 3;
 
             await assert.rejects(async () => middleware(event, resume), /ParameterValidationError: size must be one of 1, 2, 4/);
+        })
+
+        it('an enum that is not an array is a metadata error, not a validation failure', async function() {
+            event.__invocationSpec.triggerSpec.params.size = { type: 'number', validate: { enum: 2 } };
+            event.params.size = 2;
+
+            await assert.rejects(async () => middleware(event, resume), e => e.name === 'AssertionError' && /rule argument is not an array \(type=number; rule=enum/.test(e.message));
         })
 
         it('a rule the type does not define is a metadata error, not a validation failure', async function() {

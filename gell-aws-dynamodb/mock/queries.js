@@ -3,12 +3,14 @@ const _ = require('lodash');
 
 const { State } = require('gell');
 
-const { compileParams } = require('../../gell-event/binding/compiler');
-const { object } = require('../../gell-dispatch/validate');
+const { compileParams } = require('gell-domain/event/compiler');
+const { validate } = require('gell-domain/type/javascript');
+
+const { TYPES } = require('../../gell-metadata/types');
 
 /**
  * NOTE: gell-promote copy of gell-aws-dynamodb mock/queries: runs a named query definition's filter with the args
- * validated and coerced against its parameters (gell-dispatch/validate object; an ObjectValidationError lists every
+ * validated and coerced against its parameters (gell-domain/type/javascript validate; an ObjectValidationError lists every
  * failing parameter), looking definitions up in the store's registry (store.queries, a gell-metadata Registry); a
  * query error is yielded (the future survives it)
  */
@@ -37,7 +39,7 @@ module.exports = function* queries(queries_, items) {
 
 		assert(def.filter, `named query (name=${namedQuery}) does not define a filter`);
 
-		const result = def.filter(items, object(queryArgs, compileParams(def.parameters)));
+		const result = def.filter(items, validate(queryArgs, compileParams(def.parameters), TYPES));
 
 		if (_.isUndefined(result)) return;  // WIP: is this right?
 		if (_.isArray(result)) return result.values();

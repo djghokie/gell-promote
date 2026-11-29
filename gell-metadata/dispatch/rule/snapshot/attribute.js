@@ -1,12 +1,12 @@
 const assert = require('assert');
 
-const { TYPES } = require('../../../../gell-dispatch/rules/type');
+const { BY_NAME: TYPES } = require('../../../types');
 
 const { describeType } = require('../describe');
 
 exports.__metadata = {
     name: 'gell.domain.attribute',
-    description: 'returns a param type (gell-dispatch/rules) by name, with its rules',
+    description: 'returns a param type (gell-domain/type/standard) by name, with its rules',
     triggers: {
         effect: {
             params: { name: 'string' }

@@ -318,12 +318,12 @@ describe('gell-metadata', function() {
 
         it('reports a mistake in the rules', async function() {
             const undefinedRule$ = await validateValue.call(this, { name: 'number', value: 1, rules: { minLength: 1 } });
-            const badArgument$ = await validateValue.call(this, { name: 'number', value: 1, rules: { max: 'lots' } });
+            const badArgument$ = await validateValue.call(this, { name: 'number', value: 1, rules: { enum: 1 } });
 
             assert.strictEqual(undefinedRule$.mistake, true);
             assert.match(undefinedRule$.message, /no rule defined \(type=number; rule=minLength\)/);
             assert.strictEqual(badArgument$.mistake, true);
-            assert.match(badArgument$.message, /rule argument is not a valid number/);
+            assert.match(badArgument$.message, /rule argument is not an array \(type=number; rule=enum/);
         })
 
         it('reports an unknown param type as 404', async function() {

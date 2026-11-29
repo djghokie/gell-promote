@@ -1,15 +1,16 @@
 const _ = require('lodash');
 
 const ErrorState = require('../../gell/error');
-const { compileParams } = require('../../gell-event/binding/compiler');
-const { RESERVED, TYPES } = require('../rules/type');
-const { argument } = require('../validate');
+const { compileParams } = require('gell-domain/event/compiler');
+const { validateValue } = require('gell-domain/type/javascript');
+
+const { BY_NAME: TYPES, RESERVED } = require('../../gell-metadata/types');
 
 /**
  * NOTE: declarative param validation for the published gell-dispatch bus; replaces gell-dispatch/middleware/arguments
  * in a bus's middleware (the bus, attributes and roles middleware come from the gell-dispatch package)
  *
- * WIP: promote into the gell-dispatch package (with gell-dispatch/rules and gell-event/binding/compiler)
+ * WIP: promote into the gell-dispatch package
  */
 
 // NOTE: validation failures are the caller's fault, so the API answers them with 400 (gell-http/next/api uses e.status)
@@ -24,7 +25,7 @@ function isMissing(val) {
 
 /**
  * Failures ({ parameter, rule, message }) of one argument against its param spec
- *  - spec is a compiled param (gell-event/binding/compiler): { name, type, optional, validate }; validate holds the
+ *  - spec is a compiled param (gell-domain/event/compiler): { name, type, optional, validate }; validate holds the
  *    rules (or is a function, see checkFunction), e.g.
  *      title: { type: 'string', validate: { minLength: 3, pattern: '^\\S', messages: { pattern: '...' } } }
  *  - message is readable: it names the parameter, and is what the client gets
@@ -61,9 +62,9 @@ function checkParam(name, spec, val, values) {
 }
 
 /**
- * The failure ({ rule, message }) of an argument against its type's TYPE (gell-dispatch/validate argument), or
+ * The failure ({ rule, message }) of an argument against its type's TYPE (gell-domain/type/javascript validateValue), or
  * undefined when it passes
- *  - TYPES (gell-dispatch/rules/type) maps param types to their TYPE; a type without one is not checked (only the
+ *  - TYPES (gell-metadata/types) maps param types to their TYPE; a type without one is not checked (only the
  *    rules every param shares: required, a validate function, and an enum, matched exactly)
  *  - the reserved validate keys (messages, items) are not the type's rules, so validate does not get them
  *
@@ -72,7 +73,7 @@ function checkParam(name, spec, val, values) {
  */
 function checkType(TYPE, val, rules) {
     try {
-        argument(val, _.omit(rules, RESERVED), TYPE);
+        validateValue(val, _.omit(rules, RESERVED), TYPE);
     } catch (e) {
         if (e.name !== 'RuleValidationError') throw e;
 

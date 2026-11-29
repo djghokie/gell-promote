@@ -2,8 +2,8 @@ const assert = require('assert');
 
 const State = require('gell-state').default;
 
-const { compileParams } = require('../gell-event/binding/compiler');
-const { TYPES } = require('../gell-dispatch/rules/type');
+const { compileParams } = require('gell-domain/event/compiler');
+const { BY_NAME: TYPES } = require('./types');
 
 /**
  * Registry of named definitions ({ name, description, parameters, ... }), e.g. a store's named queries or operations

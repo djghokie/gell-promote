@@ -3,12 +3,14 @@ const _ = require('lodash');
 
 const { State } = require('gell');
 
-const { compileParams } = require('../../gell-event/binding/compiler');
-const { object } = require('../../gell-dispatch/validate');
+const { compileParams } = require('gell-domain/event/compiler');
+const { validate } = require('gell-domain/type/javascript');
+
+const { TYPES } = require('../../gell-metadata/types');
 
 /**
  * NOTE: gell-promote copy of gell-aws-dynamodb mock/write: namedOperation runs a named operation definition's modify
- * with the request validated and coerced against its parameters (gell-dispatch/validate object; an
+ * with the request validated and coerced against its parameters (gell-domain/type/javascript validate; an
  * ObjectValidationError lists every failing parameter), looking definitions up in the store's registry
  * (options.operations: store.operations, a gell-metadata Registry)
  */
@@ -99,7 +101,7 @@ module.exports = function* write(store, options) {
 
 		assert(def.modify, `named operation (name=${request.name}) does not define modify`);
 
-		return def.modify(item, object(request, compileParams(def.parameters)));
+		return def.modify(item, validate(request, compileParams(def.parameters), TYPES));
 	}
 
 	const OPERATIONS = {

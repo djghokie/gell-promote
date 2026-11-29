@@ -5,12 +5,14 @@ const { State } = require('gell');
 
 const { TransactWriteCommand } = require("@aws-sdk/lib-dynamodb");
 
-const { compileParams } = require('../../gell-event/binding/compiler');
-const { object } = require('../../gell-dispatch/validate');
+const { compileParams } = require('gell-domain/event/compiler');
+const { validate } = require('gell-domain/type/javascript');
+
+const { TYPES } = require('../../gell-metadata/types');
 
 /**
  * NOTE: gell-promote copy of gell-aws-dynamodb item/write: namedOperation runs a named operation definition with the
- * request validated and coerced against its parameters (gell-dispatch/validate object; an ObjectValidationError lists
+ * request validated and coerced against its parameters (gell-domain/type/javascript validate; an ObjectValidationError lists
  * every failing parameter), looking definitions up in the store's registry (options.operations: store.operations, a
  * gell-metadata Registry); a definition declares its command as operation (the command, or a function of the request)
  */
@@ -132,7 +134,7 @@ module.exports = function* write(tableName, deps, options={}) {
 
 		assert(def.operation, `named operation (name=${request.name}) does not define a DynamoDB implementation`);
 
-		const coerced = object(request, compileParams(def.parameters));
+		const coerced = validate(request, compileParams(def.parameters), TYPES);
 		const operation = typeof def.operation === 'function' ? def.operation(coerced) : def.operation;
 
 		// NOTE: the command and its body are copied, as explicit fills in the body (Key, TableName); a static operation

@@ -1,12 +1,13 @@
 const assert = require('assert');
 const _ = require('lodash');
 
-const { RESERVED, TYPES } = require('../../../../gell-dispatch/rules/type');
-const { argument } = require('../../../../gell-dispatch/validate');
+const { validateValue } = require('gell-domain/type/javascript');
+
+const { BY_NAME: TYPES, RESERVED } = require('../../../types');
 
 exports.__metadata = {
     name: 'gell.domain.attribute.validate',
-    description: 'validates a value against a param type (gell-dispatch/rules) and rules, as a param declaring them would',
+    description: 'validates a value against a param type (gell-domain/type/standard) and rules, as a param declaring them would',
     triggers: {
         effect: {
             params: {
@@ -48,7 +49,7 @@ function validate(TYPE, value, validate={}) {
     const rules = _.omit(validate, RESERVED);
 
     try {
-        return { valid: true, value: argument(value, rules, TYPE) };
+        return { valid: true, value: validateValue(value, rules, TYPE) };
     } catch (e) {
         if (e.name === 'RuleValidationError') return { valid: false, rule: e.rule, message: messages[e.rule] || e.message };
         if (e.name === 'AssertionError') return { valid: false, mistake: true, message: e.message };

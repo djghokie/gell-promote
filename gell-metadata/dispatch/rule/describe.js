@@ -1,15 +1,17 @@
-const { TYPES } = require('../../../gell-dispatch/rules/type');
+const { BY_NAME: TYPES } = require('../../types');
 
 /**
  * The TYPE that defines a rule of TYPE: TYPE itself (own, or overriding its parent's), or the ancestor it inherits
  * the rule from
  *
- * NOTE: resolve gives a TYPE its parent's rules by reference (inherited), so an inherited rule is the same object
+ * NOTE: gell-domain's compileType gives a TYPE its parent's rules by reference, so a rule it inherits is the same object as its parent's
  */
 function definedBy(TYPE, ruleName) {
-    if (!TYPE.extends || TYPE.rules[ruleName] !== TYPE.inherited[ruleName]) return TYPE.name;
+    const parent = TYPE.extends && TYPES[TYPE.extends];
 
-    return definedBy(TYPES[TYPE.extends], ruleName);
+    if (!parent || TYPE.rules[ruleName] !== parent.rules[ruleName]) return TYPE.name;
+
+    return definedBy(parent, ruleName);
 }
 
 /**
