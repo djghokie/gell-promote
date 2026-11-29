@@ -17,6 +17,8 @@ const attributeMiddleware = require('gell-dispatch/middleware/attributes');
 const argumentMiddleware = require('../gell-dispatch/middleware/arguments');
 const transactionMiddleware = require('../gell-aws-dynamodb/middleware/transaction');
 
+const { compile } = require('gell-domain/type/compiler');
+
 /**
  * Mocha runtime for unit tests: dispatches events the way a Next.js app's API routes do
  *
@@ -46,7 +48,8 @@ const transactionMiddleware = require('../gell-aws-dynamodb/middleware/transacti
 exports.MIDDLEWARE = [
     stereotypeMiddleware,
     attributeMiddleware,
-    argumentMiddleware,
+    // NOTE: the app provides the param types; a unit test app has the standard types
+    argumentMiddleware(compile()),
     transactionMiddleware,
 ];
 

@@ -1,8 +1,8 @@
-const ErrorState = require('../../gell/error');
+const assert = require('assert');
+
+const ErrorState = require('../error');
 const { compileParams } = require('gell-domain/event/compiler');
 const { validate } = require('gell-domain/type/javascript');
-
-const { TYPES } = require('../../gell-metadata/types');
 
 /**
  * NOTE: declarative param validation for the published gell-dispatch bus; replaces gell-dispatch/middleware/arguments
@@ -14,19 +14,7 @@ const { TYPES } = require('../../gell-metadata/types');
 // NOTE: validation failures are the caller's fault, so the API answers them with 400 (gell-http/next/api uses e.status)
 const STATUS = 400;
 
-/**
- * gell-dispatch middleware that validates event invocation parameters against the event metadata
- *  - the params are validated with gell-domain/type/javascript validate (it defines what a param spec can declare:
- *    rules, messages, items, a validate function), against the standard types (gell-metadata/types)
- *  - collects every failure of the call, then throws one ParameterValidationError (status 400) whose message joins
- *    the readable messages with '; ', and whose errors lists the failures ({ parameter, rule, message })
- *  - a mistake in the metadata (e.g. a rule the type does not define) is a bug, not a validation failure: its
- *    AssertionError propagates (500)
- *
- * WIP: errors stays server-side (logs, tests, direct callers); per-field form errors need gell-http (or a wrapper)
- * and bh-react useAction to pass errors through to the browser
- */
-module.exports = function(event, resume) {
+function doValidate(event, resume, TYPES) {
     const { params: values, __invocationSpec, deps } = event;
 
     if (!__invocationSpec) return resume(event);
@@ -53,4 +41,23 @@ module.exports = function(event, resume) {
     }
 
     return resume(event);
+}
+
+/**
+ * gell-dispatch middleware that validates event invocation parameters against the event metadata
+ *  - the params are validated with gell-domain/type/javascript validate (it defines what a param spec can declare:
+ *    rules, messages, items, a validate function), against the types it is given (the application's compiled
+ *    types, e.g. gell-domain/type/compiler compile([...appTypes]))
+ *  - collects every failure of the call, then throws one ParameterValidationError (status 400) whose message joins
+ *    the readable messages with '; ', and whose errors lists the failures ({ parameter, rule, message })
+ *  - a mistake in the metadata (e.g. a rule the type does not define) is a bug, not a validation failure: its
+ *    AssertionError propagates (500)
+ *
+ * WIP: errors stays server-side (logs, tests, direct callers); per-field form errors need gell-http (or a wrapper)
+ * and bh-react useAction to pass errors through to the browser
+ */
+module.exports = function(types) {
+    assert(types, 'compiled types is required');
+
+    return (event, resume) => doValidate(event, resume, types);
 }

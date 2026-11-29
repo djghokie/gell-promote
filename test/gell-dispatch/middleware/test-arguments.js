@@ -3,7 +3,9 @@ const _ = require('lodash');
 
 const runtime = require('gell-runtime/mocha');
 
-const middleware = require('../../../gell-dispatch/middleware/arguments');
+const { compile } = require('gell-domain/type/compiler');
+
+const middleware = require('../../../gell-dispatch/middleware/arguments')(compile());
 
 describe('arguments middleware', function() {
     let event, resume, resumed;
@@ -27,6 +29,20 @@ describe('arguments middleware', function() {
         }
 
         resumed = false;
+    })
+
+    it('requires the compiled types', function() {
+        assert.throws(() => require('../../../gell-dispatch/middleware/arguments')(), /compiled types is required/);
+    })
+
+    it('validates against the types it is given', async function() {
+        const word = { name: 'word', rules: { isWord: { test: val => /^\w+$/.test(val), message: () => 'must be one word' } }, default: ['isWord'] };
+        const withWord = require('../../../gell-dispatch/middleware/arguments')(compile([word]));
+
+        event.__invocationSpec.triggerSpec.params.title = 'word';
+        event.params.title = 'two words';
+
+        await assert.rejects(async () => withWord(event, resume), /ParameterValidationError: title must be one word/);
     })
 
     describe('no parameters', function() {

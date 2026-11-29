@@ -3,7 +3,9 @@ const _ = require('lodash');
 
 const runtime = require('gell-runtime/mocha');
 
-const middleware = require('../../../gell-dispatch/middleware/arguments');
+const { compile } = require('gell-domain/type/compiler');
+
+const middleware = require('../../../gell-dispatch/middleware/arguments')(compile());
 
 describe('arguments middleware', function() {
     let __invocationSpec, params, event;
