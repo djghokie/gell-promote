@@ -15,7 +15,7 @@ const stereotypeMiddleware = require('../gell-stereotype/middleware/extension');
 const attributeMiddleware = require('gell-dispatch/middleware/attributes');
 // NOTE: gell-promote's arguments middleware (declarative param rules) instead of the published gell-dispatch one
 const argumentMiddleware = require('../gell-dispatch/middleware/arguments');
-const transactionMiddleware = require('../gell-aws-dynamodb/middleware/transaction');
+const transactionMiddleware = require('gell-aws-dynamodb/middleware/transaction');
 
 const { compile } = require('gell-domain/type/compiler');
 

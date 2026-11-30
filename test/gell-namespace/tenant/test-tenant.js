@@ -7,7 +7,7 @@ const activityQueries = require('gell-session/dynamodb/activity/queries');
 
 const { compile } = require('gell-domain/type/compiler');
 
-const MockStore = require('../../../gell-aws-dynamodb/mock/store');
+const MockStore = require('gell-aws-dynamodb/mock/store');
 const { Types } = require('../../../gell-discover/domain/types');
 
 const tenant = require('../../../gell-namespace/domain/tenant');

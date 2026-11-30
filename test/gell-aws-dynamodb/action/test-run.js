@@ -4,7 +4,7 @@ const runtime = require('gell-runtime/mocha');
 
 const { compile } = require('gell-domain/type/compiler');
 
-const Store = require('../../../gell-aws-dynamodb/mock/store');
+const Store = require('gell-aws-dynamodb/mock/store');
 
 const queryRunSnapshot = require('../../../gell-aws-dynamodb/action/run');
 

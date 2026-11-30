@@ -2,7 +2,7 @@ const assert = require('assert');
 
 const runtime = require('gell-runtime/mocha');
 
-const Store = require('../../../gell-aws-dynamodb/mock/store');
+const Store = require('gell-aws-dynamodb/mock/store');
 
 const operationSnapshot = require('../../../gell-aws-dynamodb/snapshot/operation');
 

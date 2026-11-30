@@ -3,7 +3,7 @@ const activeQueries = require('gell-session/dynamodb/active/queries');
 const activityQueries = require('gell-session/dynamodb/activity/queries');
 const webQueries = require('../../gell-web/dynamodb/queries');
 
-const MockStore = require('../../gell-aws-dynamodb/mock/store');
+const MockStore = require('gell-aws-dynamodb/mock/store');
 
 const user = require('gell-web/domain/user');
 

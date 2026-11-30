@@ -12,7 +12,7 @@
   "license": "ISC",
   "dependencies": {
     "gell": "^1.18.0",
-    "gell-aws-dynamodb": "^0.24.0",
+    "gell-aws-dynamodb": "^1.0.0",
     "gell-calendar": "^0.0.1",
     "gell-dispatch": "^0.0.1",
     "gell-domain": "^1.1.2",
@@ -22,7 +22,8 @@
     "gell-schedule": "^0.3.2",
     "gell-session": "^1.10.0",
     "gell-web": "^0.6.0",
-    "require-all": "^3.0.0"
+    "require-all": "^3.0.0",
+    "uuid": "^9.0.1"
   },
   "devDependencies": {
     "gell-streamz": "^0.2.0",

@@ -5,7 +5,7 @@ const runtime = require('../../../gell-runtime/mocha');
 const session = require('gell-session/domain/session');
 const javascript = require('gell-domain/binding/javascript');
 
-const MockStore = require('../../../gell-aws-dynamodb/mock/store');
+const MockStore = require('gell-aws-dynamodb/mock/store');
 const sessionOperations = require('gell-session/dynamodb/operations');
 
 const { createInitiate, createUpdate } = require('../../../gell-session/util/event');
