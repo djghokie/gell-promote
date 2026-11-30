@@ -16,7 +16,6 @@
     "gell-calendar": "^0.0.1",
     "gell-dispatch": "^0.0.1",
     "gell-domain": "^1.1.2",
-    "gell-metadata": "github:djghokie/gell-metadata",
     "gell-registry": "^0.2.0",
     "gell-runtime": "^0.7.0",
     "gell-schedule": "^0.3.2",
