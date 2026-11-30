@@ -3,7 +3,7 @@ const _ = require('lodash');
 
 const { init } = require('gell/future');
 const runtime = require('../../../gell-runtime/mocha');
-const resolver = require('gell-session/dispatch/resolver');
+const resolver = require('../../../gell-stereotype/dispatch/resolver');
 
 const bus = require('gell-dispatch/bus');
 const { Types } = require('../../../gell-discover/domain/types');

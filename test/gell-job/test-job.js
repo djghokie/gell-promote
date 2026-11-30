@@ -4,7 +4,7 @@ const execution = require('../../gell-job/domain/execution');
 const executionsSnapshot = require('../../gell-job/snapshot/executions');
 const executionSnapshot = require('../../gell-job/snapshot/execution');
 
-const runtime = require('gell-runtime/mocha');
+const runtime = require('../../gell-runtime/mocha');
 const ecosystem = require('../../gell-namespace/domain/ecosystem');
 
 const bootstrap = require('./bootstrap');
@@ -24,7 +24,7 @@ function registerJob(name, run=async () => {}, more={}) {
 }
 
 function startJob(name) {
-    return this.dispatch({
+    return this.action({
         route: 'gell.job.start#action',
         caller: this.operator_,
         params: name ? { name } : {},

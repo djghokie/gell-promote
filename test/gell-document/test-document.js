@@ -1,6 +1,6 @@
 const assert = require('assert');
 
-const runtime = require('gell-runtime/mocha');
+const runtime = require('../../gell-runtime/mocha');
 
 const MockStore = require('gell-aws-dynamodb/mock/store');
 const discover = require('../../gell-discover/node');
@@ -33,7 +33,7 @@ describe('gell-document', function() {
     })
 
     function saveDocument(params) {
-        return this.dispatch({
+        return this.action({
             route: 'document.save#action',
             caller: this.operator_,
             params,

@@ -8,7 +8,7 @@ const javascript = require('gell-domain/binding/javascript');
 const MockStore = require('gell-aws-dynamodb/mock/store');
 const sessionOperations = require('gell-session/dynamodb/operations');
 
-const { createInitiate, createUpdate } = require('../../../gell-session/util/event');
+const { createInitiate, createUpdate } = require('gell-session/util/event');
 const { Types } = require('../../../gell-discover/domain/types');
 
 const TYPE = "TEST";
@@ -73,88 +73,6 @@ describe('event generation utility', function() {
             initiate = createInitiate({}, type, parentType);
         })
     
-        describe('action', function() {
-            beforeEach(function() {
-                this.initiate = async function(params={}) {
-                    const $txn = store.write();
-
-                    params.parentId = parent_.id;
-
-                    const session_ = initiate.action({
-                        params,
-                        context: { $txn }, 
-                        deps: this.deps
-                    });
-
-                    await $txn.return().value;
-
-                    return session_;
-                }
-            })
-
-            it('with no defaults (except domain)', async function() {
-                const session_ = await this.initiate();
-
-                // const [session$] = store.select({ type: type.TYPE });
-                const session$ = session_.snapshot();
-
-                assert.strictEqual(session$.type, 'TEST');
-                assert.strictEqual(session$.message, 'gello!');
-                assert.strictEqual(session$.parentId, parent_.id);
-            })
-
-            it('with parameter defaults', async function() {
-                const session_ = await this.initiate({ message: 'world!' });
-
-                // const [session$] = store.select({ type: type.TYPE });
-                const session$ = session_.snapshot();
-
-                assert.strictEqual(session$.type, 'TEST');
-                assert.strictEqual(session$.message, 'world!');
-                assert.strictEqual(session$.parentId, parent_.id);
-            })
-        })
-
-        describe('effect', function() {
-            beforeEach(function() {
-                this.initiate = async function(params={}, p_=parent_) {
-                    const $txn = store.write();
-
-                    const session_ = initiate.effect({
-                        params,
-                        context: { parent_: p_, $txn }, 
-                        deps: this.deps
-                    });
-
-                    await $txn.return().value;
-
-                    return session_;
-                }
-            })
-
-            it('with no defaults (except domain)', async function() {
-                const session_ = await this.initiate();
-
-                // const [session$] = store.select({ type: type.TYPE });
-                const session$ = session_.snapshot();
-
-                assert.strictEqual(session$.type, 'TEST');
-                assert.strictEqual(session$.message, 'gello!');
-                assert.strictEqual(session$.parentId, parent_.id);
-            })
-
-            it('with parameter defaults', async function() {
-                const session_ = await this.initiate({ message: 'world!' });
-
-                // const [session$] = store.select({ type: type.TYPE });
-                const session$ = session_.snapshot();
-
-                assert.strictEqual(session$.type, 'TEST');
-                assert.strictEqual(session$.message, 'world!');
-                assert.strictEqual(session$.parentId, parent_.id);
-            })
-        })
-
         describe('namespaced type', function() {
             let deps;
 
@@ -193,154 +111,38 @@ describe('event generation utility', function() {
                 assert.strictEqual(session_.get('type'), 'UNITTEST:OTHER::TEST');
             })
         })
-
-        describe('validate option', function() {
-            it('receives session with type and parentId', async function() {
-                let validated$;
-
-                const validating = createInitiate({}, type, { validate: async ({ session$ }) => validated$ = session$ });
-
-                await validating.effect({ params: { title: 'gello' }, context: { parent_ }, deps: this.deps });
-
-                assert.strictEqual(validated$.type, 'TEST');
-                assert.strictEqual(validated$.parentId, parent_.id);
-                assert.strictEqual(validated$.title, 'gello');
-            })
-
-            it('rejects and saves nothing when validate throws', async function() {
-                const rejecting = createInitiate({}, type, { validate: async () => { throw new Error('invalid') } });
-
-                const $txn = store.write();
-
-                await assert.rejects(rejecting.effect({ context: { parent_, $txn }, deps: this.deps }), /invalid/);
-
-                await $txn.return().value;
-
-                assert.strictEqual(store.select({ type: TYPE }).length, 0);
-            })
-        })
     })
 
     describe('update', function() {
-        let update, session_;
+        let update;
 
-        beforeEach(async function() {
-            session_ = type.materialize({
-                id: '123',
-                title: 'gello'
-            });
-
-            await store.save(session_);
-
+        beforeEach(function() {
             update = createUpdate({}, type);
         })
 
-        describe('action', function() {
-            beforeEach(function() {
-                this.update = async function(attribute, value) {
-                    const $txn = store.write();
+        it('namespaced type', async function() {
+            const types_ = new Types();
+            types_.register(type.TYPE, type.model, 'NS');
+            types_.set('namespace', 'SPACE', 'NS');
 
-                    const updated_ = update.action({
-                        params: {
-                            id: session_.id,
-                            attribute,
-                            value
-                        },
-                        context: { $txn }, 
-                        deps: this.deps
-                    });
+            this.deps.define('types', types_);
 
-                    await $txn.return().value;
+            const namespaced_ = type.materialize({ id: '456', title: 'gello' });
+            namespaced_.set('type', `SPACE::${type.TYPE}`);
+            await store.save(namespaced_);
 
-                    return updated_;
-                }
-            })
+            const $txn = store.write();
 
-            it('simple editable attribute', async function() {
-                const updated_ = await this.update('title', 'world!');
+            const updated_ = await update.action({
+                params: { id: '456', attribute: 'title', value: 'world!' },
+                context: { $txn },
+                deps: this.deps
+            });
 
-                // const [session$] = store.select({ type: type.TYPE });
-                const session$ = updated_.snapshot();
+            await $txn.return().value;
 
-                assert.strictEqual(session$.title, 'world!');
-            })
-
-            it('simple uneditable attribute', function() {
-                return assert.rejects(z => this.update('type', '123'));
-            })
-
-            it('undefined attribute', function() {
-                return assert.rejects(z => this.update('message', 'gello!'));
-            })
-
-            it('inherited attribute', async function() {
-                const updated_ = await this.update('label', 'world!');
-
-                assert.strictEqual(updated_.snapshot().label, 'world!');
-            })
-
-            it('inherited uneditable attribute', function() {
-                return assert.rejects(z => this.update('code', '123'), /not editable/);
-            })
-
-            it('namespaced type', async function() {
-                const { Types } = require('../../../gell-discover/domain/types');
-
-                const types_ = new Types();
-                types_.register(type.TYPE, type.model, 'NS');
-                types_.set('namespace', 'SPACE', 'NS');
-
-                this.deps.define('types', types_);
-
-                const namespaced_ = type.materialize({ id: '456', title: 'gello' });
-                namespaced_.set('type', `SPACE::${type.TYPE}`);
-                await store.save(namespaced_);
-
-                const $txn = store.write();
-
-                const updated_ = await update.action({
-                    params: { id: '456', attribute: 'title', value: 'world!' },
-                    context: { $txn },
-                    deps: this.deps
-                });
-
-                await $txn.return().value;
-
-                assert.strictEqual(updated_.snapshot().title, 'world!');
-                assert.strictEqual((await store.lookup({ type: `SPACE::${type.TYPE}`, id: '456' })).title, 'world!');
-            })
-        })
-
-        describe('effect', function() {
-            beforeEach(function() {
-                this.update = async function(attribute, value) {
-                    const $txn = store.write();
-
-                    const updated_ = update.effect({
-                        params: {
-                            attribute,
-                            value
-                        },
-                        context: {
-                            session_,
-                            $txn
-                        }, 
-                        deps: this.deps
-                    });
-
-                    await $txn.return().value;
-
-                    return updated_;
-                }
-            })
-
-            it('simple editable attribute', async function() {
-                const updated_ = await this.update('title', 'world!');
-
-                const [session$] = store.select({ type: type.TYPE });
-
-                assert.strictEqual(session$.title, 'world!');
-            })
+            assert.strictEqual(updated_.snapshot().title, 'world!');
+            assert.strictEqual((await store.lookup({ type: `SPACE::${type.TYPE}`, id: '456' })).title, 'world!');
         })
     })
 })

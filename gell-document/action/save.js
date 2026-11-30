@@ -10,7 +10,7 @@ exports.__metadata = {
             params: {
                 id: 'string',
                 format: 'string',
-                content: 'string',
+                content: { type: 'string', optional: true },
                 title: { type: 'string', optional: true },
             },
             transaction: 'NEW'

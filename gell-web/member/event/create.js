@@ -1,7 +1,7 @@
 const assert = require('assert');
 const _ = require('lodash');
 
-const { createInitiate } = require('../../../gell-session/util/event');
+const { createInitiate } = require('gell-session/util/event');
 
 const member = require('../domain/member');
 

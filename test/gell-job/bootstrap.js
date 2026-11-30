@@ -1,5 +1,4 @@
-const sessionQueries = require('../../gell-session/dynamodb/queries');
-const activityQueries = require('gell-session/dynamodb/activity/queries');
+const sessionQueries = require('gell-session/dynamodb/queries');
 const sessionOperations = require('gell-session/dynamodb/operations');
 
 
@@ -27,7 +26,7 @@ exports.beforeEach = function() {
     types.set('namespace', NAMESPACE, 'ECOSYSTEM');
 
     const store = new MockStore('type', 'id', this.deps);
-    [sessionQueries, activityQueries, jobQueries].forEach(mod => store.queries.registerModule(mod));
+    [sessionQueries, jobQueries].forEach(mod => store.queries.registerModule(mod));
     store.operations.registerModule(sessionOperations);
 
     this.deps.define('types', types);

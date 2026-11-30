@@ -1,8 +1,8 @@
 const assert = require('assert');
 
-const runtime = require('gell-runtime/mocha');
+const runtime = require('../../../gell-runtime/mocha');
 
-const activityQueries = require('gell-session/dynamodb/activity/queries');
+const sessionQueries = require('gell-session/dynamodb/queries');
 
 const { compile } = require('gell-domain/type/compiler');
 
@@ -32,7 +32,7 @@ describe('store.items', function() {
 
     beforeEach(async function() {
         const store = new Store('type', 'id', this.deps);
-        store.queries.registerModule(activityQueries);
+        store.queries.registerModule(sessionQueries);
 
         const types = new Types();
         types.register(TYPE, model, 'TENANT');

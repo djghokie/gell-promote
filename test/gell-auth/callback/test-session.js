@@ -85,7 +85,7 @@ describe('session callback', function() {
                 tenantId: 'TEST:TENANT',
                 role: 'administrator',
             });
-            assert.strictEqual(browser_.userId, 'user@test.com');
+            assert.strictEqual(browser_.get('userId'), 'user@test.com');
         })
     })
 

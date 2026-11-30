@@ -1,6 +1,4 @@
-const sessionQueries = require('../../gell-session/dynamodb/queries');
-const activeQueries = require('gell-session/dynamodb/active/queries');
-const activityQueries = require('gell-session/dynamodb/activity/queries');
+const sessionQueries = require('gell-session/dynamodb/queries');
 
 const MockStore = require('gell-aws-dynamodb/mock/store');
 
@@ -26,7 +24,7 @@ function setupTypes(deps) {
 
 function setupStore(deps) {
     const store = new MockStore('id', undefined, deps);
-    [sessionQueries, activeQueries, activityQueries, webQueries].forEach(mod => store.queries.registerModule(mod));
+    [sessionQueries, webQueries].forEach(mod => store.queries.registerModule(mod));
     
     deps.define('store', store);
     this.store = store;

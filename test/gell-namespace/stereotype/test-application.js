@@ -1,8 +1,6 @@
 const assert = require('assert');
 
-const sessionQueries = require('../../../gell-session/dynamodb/queries');
-const activeQueries = require('gell-session/dynamodb/active/queries');
-const activityQueries = require('gell-session/dynamodb/activity/queries');
+const sessionQueries = require('gell-session/dynamodb/queries');
 
 const MockStore = require('gell-aws-dynamodb/mock/store');
 
@@ -24,7 +22,7 @@ describe('APPLICATION extension of the namespace stereotype', function() {
 
     beforeEach(function() {
         const store = new MockStore('id', undefined, this.deps);
-        [sessionQueries, activeQueries, activityQueries].forEach(mod => store.queries.registerModule(mod));
+        [sessionQueries].forEach(mod => store.queries.registerModule(mod));
 
         this.deps.define('store', store);
 

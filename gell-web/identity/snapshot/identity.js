@@ -3,7 +3,7 @@ const _ = require('lodash');
 
 const identity = require('gell-web/identity/domain/identity');
 
-const { createLookup } = require('../../../gell-session/util/snapshot');
+const { createLookup } = require('gell-session/util/snapshot');
 
 const __metadata = {
     name: 'web.identity.lookup',

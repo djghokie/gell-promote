@@ -1,9 +1,8 @@
 const assert = require('assert');
 
-const runtime = require('gell-runtime/mocha');
+const runtime = require('../../../gell-runtime/mocha');
 
-const sessionQueries = require('../../../gell-session/dynamodb/queries');
-const activityQueries = require('gell-session/dynamodb/activity/queries');
+const sessionQueries = require('gell-session/dynamodb/queries');
 
 const { compile } = require('gell-domain/type/compiler');
 
@@ -35,7 +34,6 @@ describe('gell-namespace TENANT administration', function() {
 
         const store = new MockStore('type', 'id', this.deps);
         store.queries.registerModule(sessionQueries);
-        store.queries.registerModule(activityQueries);
 
         this.deps.define('types', types);
         this.deps.define('store', store);

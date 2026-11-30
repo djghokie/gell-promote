@@ -2,7 +2,7 @@ const assert = require('assert');
 
 const { init } = require('gell/future');
 const runtime = require('../../../gell-runtime/mocha');
-const resolver = require('gell-session/dispatch/resolver');
+const resolver = require('../../../gell-stereotype/dispatch/resolver');
 
 const MockStore = require('gell-aws-dynamodb/mock/store');
 const bus = require('gell-dispatch/bus');

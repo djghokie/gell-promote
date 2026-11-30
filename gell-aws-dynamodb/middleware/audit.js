@@ -1,6 +1,6 @@
 const _ = require('lodash');
 
-const eventType = require('../../gell-session/domain/event');
+const eventType = require('gell-session/domain/event');
 
 /**
  * WIP: need to set parentId of the event

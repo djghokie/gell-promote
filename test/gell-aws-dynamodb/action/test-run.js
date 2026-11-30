@@ -1,6 +1,6 @@
 const assert = require('assert');
 
-const runtime = require('gell-runtime/mocha');
+const runtime = require('../../../gell-runtime/mocha');
 
 const { compile } = require('gell-domain/type/compiler');
 

@@ -1,4 +1,4 @@
-const { createUpdate } = require('../../../gell-session/util/event');
+const { createUpdate } = require('gell-session/util/event');
 
 const member = require('../domain/member');
 
