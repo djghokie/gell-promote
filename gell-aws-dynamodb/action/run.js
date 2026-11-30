@@ -7,13 +7,6 @@ exports.__metadata = {
     name: 'store.query.run',
     description: 'runs a registered named query with arguments, returning at most limit items',
     triggers: {
-        effect: {
-            params: {
-                name: 'string',
-                args: { type: 'object', optional: true },
-                limit: { type: 'number', optional: true, validate: { min: 1, max: MAX_LIMIT } }
-            }
-        },
         api: {
             params: {
                 name: 'string',
@@ -82,14 +75,10 @@ async function take($items, limit) {
     };
 }
 
-exports.effect = async function({ params={}, deps }) {
-    const { logger, store } = deps.resolve('logger', 'store');
+async function doRun(params, deps) {
+    const { store } = deps.resolve('store');
 
     const { name, args={}, limit=DEFAULT_LIMIT } = params;
-
-    logger.info(`executing effect (name="store.query.run"; query=${name})`);
-
-    assert(name, 'name is required');
 
     const query$ = store.queries.describe(name);
 
@@ -106,7 +95,11 @@ exports.effect = async function({ params={}, deps }) {
 }
 
 exports.api = async function({ caller, params={}, deps }) {
-    const run$ = await exports.effect({ params, deps });
+    const { logger } = deps.resolve('logger');
+
+    logger.info(`executing api (name="store.query.run"; query=${params.name})`);
+
+    const run$ = await doRun(params, deps);
 
     if (!run$) throw Object.assign(new Error(`query not found (name=${params.name})`), { status: 404 });
 

@@ -1,5 +1,3 @@
-const describe = require('gell-metadata/snapshot/describe');
-
 exports.__metadata = {
     name: 'store.named.operation',
     description: 'describes a registered named operation',
@@ -10,23 +8,20 @@ exports.__metadata = {
     }
 }
 
-/**
- * NOTE: gell-http's api wrapper crashes on an empty result, so an unknown operation is reported as a 404
- */
+function doDescribe(name, deps) {
+    const { store } = deps.resolve('store');
+
+    return store.operations.describe(name);
+}
+
 exports.api = async function({ params={}, deps }) {
-    const { logger, store } = deps.resolve('logger', 'store');
+    const { logger } = deps.resolve('logger');
 
     const { name } = params;
 
     logger.info(`executing api (name="store.named.operation"; operation=${name})`);
 
-    const operation$ = await describe.effect({
-        params: { name },
-        context: {
-            registry_: store.operations
-        },
-        deps
-    });
+    const operation$ = doDescribe(name, deps);
 
     if (!operation$) throw Object.assign(new Error(`operation not found (name=${name})`), { status: 404 });
 

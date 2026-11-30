@@ -1,4 +1,4 @@
-const describe = require('gell-metadata/snapshot/describe');
+const assert = require('assert');
 
 exports.__metadata = {
     name: 'store.named.query',
@@ -10,23 +10,20 @@ exports.__metadata = {
     }
 }
 
-/**
- * NOTE: gell-http's api wrapper crashes on an empty result, so an unknown query is reported as a 404
- */
+function doDescribe(name, deps) {
+    const { store } = deps.resolve('store');
+
+    return store.queries.describe(name);
+}
+
 exports.api = async function({ params={}, deps }) {
-    const { logger, store } = deps.resolve('logger', 'store');
+    const { logger } = deps.resolve('logger');
 
     const { name } = params;
 
     logger.info(`executing api (name="store.named.query"; query=${name})`);
 
-    const query$ = await describe.effect({
-        params: { name },
-        context: {
-            registry_: store.queries
-        },
-        deps
-    });
+    const query$ = doDescribe(name, deps);
 
     if (!query$) throw Object.assign(new Error(`query not found (name=${name})`), { status: 404 });
 

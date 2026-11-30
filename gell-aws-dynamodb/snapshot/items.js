@@ -1,15 +1,7 @@
-const assert = require('assert');
-
 exports.__metadata = {
     name: 'store.items',
     description: 'returns all items of a registered domain TYPE',
     triggers: {
-        effect: {
-            params: {
-                name: 'string',
-                namespace: { type: 'string', optional: true }
-            }
-        },
         api: {
             params: {
                 name: 'string',
@@ -19,37 +11,20 @@ exports.__metadata = {
     }
 }
 
-/**
- * NOTE: items are stored under the namespaced type (types.name); an explicit namespace param overrides the
- * registry's namespace (e.g. TEST::<REALM>#NOTE)
- *
- * WIP: reads every item of the TYPE in one drain; page it once a TYPE has many items
- */
-exports.effect = async function({ params={}, deps }) {
-    const { logger, store } = deps.resolve('logger', 'store');
-    const types = deps.resolveSingle({ name: 'types', optional: true });
+async function fetchItems(name, namespace, deps) {
+    const { store, types } = deps.resolve('store', 'types');
 
-    logger.info('executing effect (name="store.items")');
-
-    const { name, namespace } = params;
-
-    assert(name, 'name is required');
-
-    // NOTE: without the types registry no TYPE is registered (reported as a 404)
-    if (!types || !types.get(name)) return;
-
-    const type = namespace ? `${namespace}${types.delimeter}${name}` : types.name(name);
+    const type = types.name(name, namespace);
 
     return store.drain('sessions.activity.type', { type });
 }
 
-/**
- * NOTE: gell-http's api wrapper crashes on an empty result, so a missing TYPE is reported as a 404 instead
- */
 exports.api = async function({ params={}, deps }) {
-    const items$ = await exports.effect({ params, deps });
+    const { logger } = deps.resolve('logger');
 
-    if (!items$) throw Object.assign(new Error(`type not found (name=${params.name})`), { status: 404 });
+    logger.info(`executing api (name="store.items"; type=${params.name})`);
 
-    return items$;
+    const { name, namespace } = params;
+
+    return fetchItems(name, namespace, deps);
 }

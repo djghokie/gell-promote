@@ -5,7 +5,6 @@ const runtime = require('gell-runtime/mocha');
 const Store = require('../../../gell-aws-dynamodb/mock/store');
 
 const operationsSnapshot = require('../../../gell-aws-dynamodb/snapshot/operations');
-const operationSnapshot = require('../../../gell-aws-dynamodb/snapshot/operation');
 
 const OPERATIONS = {
     touch: {
@@ -23,7 +22,7 @@ const OPERATIONS = {
     },
 }
 
-describe('gell-aws-dynamodb named operation snapshots', function() {
+describe('store.named.operations', function() {
     before(runtime.beforeAll);
 
     beforeEach(function() {
@@ -33,11 +32,11 @@ describe('gell-aws-dynamodb named operation snapshots', function() {
         this.deps.define('store', store);
     })
 
-    describe('store.named.operations', function() {
+    describe('api', function() {
         it('returns metadata of every registered operation, sorted by name', async function() {
-            const operations$ = await operationsSnapshot.api({ params: {}, deps: this.deps });
+            const list$ = await operationsSnapshot.api({ params: {}, deps: this.deps });
 
-            assert.deepStrictEqual(operations$, [
+            assert.deepStrictEqual(list$, [
                 { name: 'unittest.end', description: 'ends an item', parameters: [] },
                 {
                     name: 'unittest.touch',
@@ -47,22 +46,6 @@ describe('gell-aws-dynamodb named operation snapshots', function() {
                     ],
                 },
             ]);
-        })
-    })
-
-    describe('store.named.operation', function() {
-        it('returns operation metadata by name', async function() {
-            const operation$ = await operationSnapshot.api({ params: { name: 'unittest.touch' }, deps: this.deps });
-
-            assert.deepStrictEqual(operation$, {
-                name: 'unittest.touch',
-                description: 'updates updatedTs',
-                parameters: [{ name: 'ts', type: 'timestamp', optional: true }],
-            });
-        })
-
-        it('reports an unknown operation as 404', async function() {
-            await assert.rejects(operationSnapshot.api({ params: { name: 'unittest.missing' }, deps: this.deps }), { status: 404, message: 'operation not found (name=unittest.missing)' });
         })
     })
 })

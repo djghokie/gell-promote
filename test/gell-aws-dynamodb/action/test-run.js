@@ -28,7 +28,7 @@ const QUERIES = {
 const ADMINISTRATOR = { snapshotAttribute: name => name === 'role' ? 'administrator' : undefined };
 const USER = { snapshotAttribute: name => name === 'role' ? 'user' : undefined };
 
-describe('gell-aws-dynamodb query run', function() {
+describe('store.query.run', function() {
     before(runtime.beforeAll);
 
     beforeEach(async function() {
@@ -42,7 +42,7 @@ describe('gell-aws-dynamodb query run', function() {
         this.deps.define('TYPES', compile());
     })
 
-    describe('store.query.run', function() {
+    describe('api', function() {
         async function runQuery(params, caller=ADMINISTRATOR) {
             return queryRunSnapshot.api({ caller, params, deps: this.deps });
         }
