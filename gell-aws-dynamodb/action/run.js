@@ -1,8 +1,5 @@
 const assert = require('assert');
 
-// WIP: the administrator role name is a gell-web/gell-auth convention; make it configurable if a project differs
-const ROLE_ADMINISTRATOR = 'administrator';
-
 const DEFAULT_LIMIT = 100;
 const MAX_LIMIT = 1000;
 
@@ -22,14 +19,12 @@ exports.__metadata = {
                 name: 'string',
                 args: { type: 'object', optional: true },
                 limit: { type: 'number', optional: true, validate: { min: 1, max: MAX_LIMIT } }
-            }
+            },
+            roles: ['administrator']
         }
     }
 }
 
-/**
- * NOTE: a POST body carries args as an object; a GET passes them as a JSON query string parameter
- */
 function parseArgs(args) {
     if (typeof args !== 'string') return args;
 
@@ -40,12 +35,6 @@ function parseArgs(args) {
     }
 }
 
-/**
- * Coerces form values to the query's declared parameter types and drops empty ones, so an optional
- * parameter left blank is omitted rather than queried as ''
- *
- * WIP: only number/timestamp/boolean are coerced; compile parameters with gell-domain once Queries does
- */
 function coerceArgs(query$, args={}) {
     const coerced = {};
 
@@ -116,16 +105,7 @@ exports.effect = async function({ params={}, deps }) {
     return { name, args: queryArgs, limit: limit_, ...result$ };
 }
 
-/**
- * NOTE: running a query reads any item in the table, so the api is limited to administrators (apiAuthorizer
- * only checks that the caller has a role); gell-http's api wrapper crashes on an empty result, so a missing
- * query is reported as a 404 instead
- */
 exports.api = async function({ caller, params={}, deps }) {
-    const role = caller && caller.snapshotAttribute('role');
-
-    if (role !== ROLE_ADMINISTRATOR) throw Object.assign(new Error('unauthorized (role=administrator required)'), { status: 403 });
-
     const run$ = await exports.effect({ params, deps });
 
     if (!run$) throw Object.assign(new Error(`query not found (name=${params.name})`), { status: 404 });

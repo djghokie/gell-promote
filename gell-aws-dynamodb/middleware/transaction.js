@@ -1,9 +1,31 @@
+const { State } = require('gell');
 const format = require('gell/state/format');
-
-const ErrorState = require('../../gell/error');
 
 const MESSAGE_EXISTING_TRANSACTION = 'call to event trigger (route="%s") provides existing transaction';
 const MESSAGE_MISSING_TRANSACTION = 'call to event trigger (route="%s") does not provide transaction';
+
+
+/**
+ * WIP: this needs to be combined with gell-visibility error
+ */
+class ErrorState extends State {
+
+    class = Error;
+
+    /**
+     * Throws an Error with snapshot attribute values
+     * 
+     * WIP: could use "cause" property on error
+     */
+    throw(actor) {
+        const e = new this.class();
+
+        Object.assign(e, this.snapshot(actor));
+
+        throw e;
+    }
+
+}
 
 function createError(name, route) {
     const e = new ErrorState();
@@ -14,8 +36,6 @@ function createError(name, route) {
 }
 
 /**
- * gell-dispatch middleware that manages Dynamodb transactions during event execution
- * 
  * @param {*} event 
  * @param {*} resume 
  * @returns 

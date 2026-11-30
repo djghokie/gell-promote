@@ -10,17 +10,6 @@ const { Registry } = require('gell-metadata/registry');
 const queries = require('./queries');
 const write = require('./write');
 
-/**
- * In-memory store (gell-aws-dynamodb mock/store) that keeps the named query and operation registries
- *  - store.queries (gell-discover Queries) and store.operations (gell-discover Operations): register definitions on
- *    them (e.g. store.queries.registerModule(queries)), which asserts their parameter types
- *  - a named query runs its definition's filter, and a named operation its modify, with the args validated and
- *    coerced against the definition's parameters (gell-domain/type/javascript validate; see store)
- *  - deps (optional, as for store): resolves the application's compiled types (TYPES); a store without deps cannot
- *    run a named query, and runs a named operation without validating its request
- *
- * e.g. new MockStore('type', 'id', deps)
- */
 module.exports = class extends Store {
 
     constructor(hash, range, deps) {
@@ -38,9 +27,6 @@ module.exports = class extends Store {
         [this.$queries] = init(queries(this.queries, this.saved, deps));
     }
 
-    /**
-     * NOTE: throws the error a named query yields (e.g. an argument that fails validation)
-     */
     query(namedQuery, queryArgs) {
         assert(_.isString(namedQuery), 'named query is required');
 

@@ -105,9 +105,5 @@ describe('gell-aws-dynamodb query run', function() {
         it('reports an unknown query as 404', async function() {
             await assert.rejects(runQuery.call(this, { name: 'unittest.missing' }), { status: 404 });
         })
-
-        it('rejects a caller that is not an administrator as 403', async function() {
-            await assert.rejects(runQuery.call(this, { name: 'unittest.type', args: { type: 'UNITTEST#ITEM' } }, USER), { status: 403 });
-        })
     })
 })

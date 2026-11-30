@@ -8,12 +8,6 @@ const { validate } = require('gell-domain/type/javascript');
 
 
 /**
- * NOTE: gell-promote copy of gell-aws-dynamodb mock/write: namedOperation runs a named operation definition's modify
- * with the request validated and coerced against its parameters when options.TYPES is given (gell-domain/type/javascript
- * validate; an ObjectValidationError lists every failing parameter), looking definitions up in the store's registry
- * (options.operations: store.operations, a gell-metadata Registry)
- */
-/**
  * Mocks a write transaction
  * 
  * WIP: only implemented Put operations
@@ -30,8 +24,7 @@ const { validate } = require('gell-domain/type/javascript');
  * 		- condition check
  * 
  * @param {*} store 
- * @param {*} options { operations, TYPES }: the store's operation registry, and (optional) the application's compiled
- *   types a named operation's request is validated against
+ * @param {*} options
  * @returns 
  */
 module.exports = function* write(store, options) {

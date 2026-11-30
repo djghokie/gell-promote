@@ -10,17 +10,15 @@ const { validate } = require('gell-domain/type/javascript');
 
 
 /**
- * NOTE: gell-promote copy of gell-aws-dynamodb item/write: namedOperation runs a named operation definition with the
- * request validated and coerced against its parameters when options.TYPES is given (gell-domain/type/javascript validate; an ObjectValidationError lists
- * every failing parameter), looking definitions up in the store's registry (options.operations: store.operations, a
- * gell-metadata Registry); a definition declares its command as operation (the command, or a function of the request)
- */
-/**
  * Implements a "transaction write" future.  Each call to next represents an operation in the
  * transaction.  Calling "return" commits the transaction
  * 
  * Although writing to multiple tables in a single transaction is supported by DynamoDB, this
  * implementation only applies to a single table (passed in during creation of future)
+ * 
+ * OPTIONS
+ *  - operations: name operations registry
+ *  - TYPES: compiled types (used for query parameter validation)
  * 
  * WIP: specifying item keys
  * 	- if this is for a single table, then the item keys should be specified during creation
@@ -28,10 +26,7 @@ const { validate } = require('gell-domain/type/javascript');
  * 
  * @param {*} tableName 
  * @param {*} deps 
- * @param {*} options { operations, TYPES }
- *  - operations: the store's operation registry (gell-discover Operations)
- *  - TYPES (optional): the application's compiled types; a named operation's request is validated (and coerced)
- *    against its parameters only when given
+ * @param {*} options
  * @returns 
  */
 module.exports = function* write(tableName, deps, options={}) {

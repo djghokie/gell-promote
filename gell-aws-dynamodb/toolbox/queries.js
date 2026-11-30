@@ -9,11 +9,6 @@ const { compileParams } = require('gell-domain/event/compiler');
 const { validate } = require('gell-domain/type/javascript');
 
 
-/**
- * NOTE: gell-promote copy of gell-aws-dynamodb toolbox/queries: runs a named query definition on its args, validated
- * and coerced against its parameters (gell-domain/type/javascript validate), looking definitions up in the store's registry (store.queries, a gell-discover
- * Queries)
- */
 module.exports = function* queries(queries_, deps) {
 	assert(queries_, 'queries_ is required');
 	assert(deps, 'queries future requires deps');

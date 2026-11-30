@@ -8,12 +8,6 @@ const { validate } = require('gell-domain/type/javascript');
 
 
 /**
- * NOTE: gell-promote copy of gell-aws-dynamodb mock/queries: runs a named query definition's filter with the args
- * validated and coerced against its parameters (gell-domain/type/javascript validate; an ObjectValidationError lists every
- * failing parameter), looking definitions up in the store's registry (store.queries, a gell-metadata Registry); a
- * query error is yielded (the future survives it)
- */
-/**
  * Implements named queries for mock implementations.  Yields stream of items returned from the
  * named query
  * 
@@ -21,9 +15,9 @@ const { validate } = require('gell-domain/type/javascript');
  * 	- a named query definition's filter is called with (items, queryArgs)
  * 	- named query can return an array, which will be converted to a stream (iterator)
  * 
- * @param {*} queries_ the store's query registry (gell-metadata Registry)
+ * @param {*} queries_
  * @param {*} items 
- * @param {*} deps resolves the application's compiled types (TYPES) a named query's args are validated against
+ * @param {*} deps
  */
 module.exports = function* queries(queries_, items, deps) {
 	assert(queries_, 'queries_ is required');
