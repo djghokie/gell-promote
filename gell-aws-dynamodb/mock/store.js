@@ -5,7 +5,7 @@ const { init } = require('gell/future');
 
 const Store = require('gell-aws-dynamodb/mock/store');
 
-const { Registry } = require('../../gell-metadata/registry');
+const { Registry } = require('gell-metadata/registry');
 
 const queries = require('./queries');
 const write = require('./write');

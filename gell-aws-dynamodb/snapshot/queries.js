@@ -1,4 +1,4 @@
-const all = require('../../gell-metadata/snapshot/all');
+const all = require('gell-metadata/snapshot/all');
 
 exports.__metadata = {
     name: 'store.named.queries',

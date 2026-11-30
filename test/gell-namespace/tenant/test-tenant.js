@@ -15,7 +15,7 @@ const member = require('../../../gell-web/member/domain/member');
 const tenantItems = require('../../../gell-namespace/tenant/snapshot/items');
 const deleteTenant = require('../../../gell-namespace/tenant/action/delete');
 
-const note = require('../../gell-metadata/modules/domain/note');
+const note = require('./modules/note');
 
 const TENANT_ID = 'TESTTENANT';
 const APPLICATION_ID = 'TEST:ADMIN';

@@ -5,7 +5,7 @@ const { init } = require('gell/future');
 
 const Store = require('gell-aws-dynamodb/store/single');
 
-const { Registry } = require('../gell-metadata/registry');
+const { Registry } = require('gell-metadata/registry');
 const page = require('gell-aws-dynamodb/toolbox/page');
 
 const { compileParams } = require('gell-domain/event/compiler');
