@@ -5,7 +5,7 @@ const { init } = require('gell/future');
 
 const Store = require('gell-aws-dynamodb/mock/store');
 
-const { Registry } = require('gell-metadata/registry');
+const { Registry } = require('gell-registry');
 
 const queries = require('./queries');
 const write = require('./write');
@@ -21,8 +21,8 @@ module.exports = class extends Store {
         delete this.namedQueries;
         delete this.writeOptions;
 
-        this.queries = new Registry('query');
-        this.operations = new Registry('operation');
+        this.queries = new Registry();
+        this.operations = new Registry();
 
         [this.$queries] = init(queries(this.queries, this.saved, deps));
     }
