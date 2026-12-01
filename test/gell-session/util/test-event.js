@@ -9,7 +9,7 @@ const MockStore = require('gell-aws-dynamodb/mock/store');
 const sessionOperations = require('gell-session/dynamodb/operations');
 
 const { createInitiate, createUpdate } = require('gell-session/util/event');
-const { Types } = require('../../../gell-discover/domain/types');
+const { Types } = require('gell-registry/types');
 
 const TYPE = "TEST";
 

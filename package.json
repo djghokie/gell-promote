@@ -16,7 +16,7 @@
     "gell-calendar": "^0.0.1",
     "gell-dispatch": "^0.0.1",
     "gell-domain": "^1.1.2",
-    "gell-registry": "^0.2.0",
+    "gell-registry": "^0.3.0",
     "gell-runtime": "^0.7.0",
     "gell-schedule": "^0.3.2",
     "gell-session": "^1.12.0",

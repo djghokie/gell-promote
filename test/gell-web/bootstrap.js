@@ -4,7 +4,7 @@ const MockStore = require('gell-aws-dynamodb/mock/store');
 
 const user = require('gell-web/domain/user');
 
-const { Types } = require('../../gell-discover/domain/types');
+const { Types } = require('gell-registry/types');
 
 const webQueries = require('../../gell-web/dynamodb/queries');
 

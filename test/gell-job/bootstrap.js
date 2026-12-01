@@ -6,7 +6,7 @@ const { compile } = require('gell-domain/type/compiler');
 
 const MockStore = require('gell-aws-dynamodb/mock/store');
 const discover = require('../../gell-discover/node');
-const { Types } = require('../../gell-discover/domain/types');
+const { Types } = require('gell-registry/types');
 const browser = require('../../gell-web/domain/browser');
 
 const execution = require('../../gell-job/domain/execution');

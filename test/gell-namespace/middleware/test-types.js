@@ -6,7 +6,7 @@ const runtime = require('../../../gell-runtime/mocha');
 const resolver = require('../../../gell-stereotype/dispatch/resolver');
 
 const bus = require('gell-dispatch/bus');
-const { Types } = require('../../../gell-discover/domain/types');
+const { Types } = require('gell-registry/types');
 const browser = require('../../../gell-web/domain/browser');
 
 const typesMiddleware = require('../../../gell-namespace/middleware/types');

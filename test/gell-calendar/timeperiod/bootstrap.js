@@ -2,7 +2,7 @@ const sessionQueries = require('gell-session/dynamodb/queries');
 
 const MockStore = require('gell-aws-dynamodb/mock/store');
 
-const { Types } = require('../../../gell-discover/domain/types');
+const { Types } = require('gell-registry/types');
 
 const timeperiod = require('../../../gell-calendar/timeperiod/domain/timeperiod');
 const instance = require('../../../gell-calendar/timeperiod/domain/instance');

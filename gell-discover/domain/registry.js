@@ -4,8 +4,8 @@ const { State } = require('gell');
 
 const javascript = require('gell-domain/binding/javascript');
 
-const event = require('./event');
-const type = require('./type');
+const event = require('gell-registry/event');
+const type = require('gell-registry/type');
 
 const TYPE = "GELL#REGISTRY";
 

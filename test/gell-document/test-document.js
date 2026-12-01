@@ -4,7 +4,7 @@ const runtime = require('../../gell-runtime/mocha');
 
 const MockStore = require('gell-aws-dynamodb/mock/store');
 const discover = require('../../gell-discover/node');
-const { Types } = require('../../gell-discover/domain/types');
+const { Types } = require('gell-registry/types');
 const browser = require('../../gell-web/domain/browser');
 
 const document = require('../../gell-document/domain/document');

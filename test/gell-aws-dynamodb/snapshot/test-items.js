@@ -9,7 +9,7 @@ const { compile } = require('gell-domain/type/compiler');
 const session = require('gell-session/domain/session');
 
 const Store = require('gell-aws-dynamodb/mock/store');
-const { Types } = require('../../../gell-discover/domain/types');
+const { Types } = require('gell-registry/types');
 
 const itemsSnapshot = require('../../../gell-aws-dynamodb/snapshot/items');
 
