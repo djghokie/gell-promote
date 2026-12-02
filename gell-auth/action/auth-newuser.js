@@ -4,8 +4,8 @@ const _ = require('lodash');
 const user = require('gell-user/event/create');
 const member = require('gell-user/member/event/create');
 
-const tenant = require('../../gell-namespace/domain/tenant');
-const namespace = require('../../gell-namespace/snapshot/namespace');
+const tenant = require('gell-namespace/domain/tenant');
+const namespace = require('gell-namespace/snapshot/namespace');
 
 exports.__metadata = {
     name: 'web.user.auth.newuser',

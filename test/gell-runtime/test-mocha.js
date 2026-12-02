@@ -1,11 +1,12 @@
 const assert = require('assert');
+const path = require('node:path');
 
 const MockStore = require('gell-aws-dynamodb/mock/store');
 
 const runtime = require('../../gell-runtime/mocha');
 
-const tenant = require('../../gell-namespace/domain/tenant');
-const application = require('../../gell-namespace/domain/application');
+const tenant = require('gell-namespace/domain/tenant');
+const application = require('gell-namespace/domain/application');
 
 const ACTION = {
     __metadata: {
@@ -76,7 +77,7 @@ describe('gell-runtime/mocha', function() {
 
     describe('discover', function() {
         beforeEach(function() {
-            this.discover(`${__dirname}/../../gell-namespace`);
+            this.discover(path.join(path.dirname(require.resolve('gell-namespace/package.json')), 'application'));
         })
 
         it('registers discovered action modules as events', function() {

@@ -7,8 +7,8 @@ const user = require('gell-user/domain/user');
 
 const { Types } = require('gell-registry/types');
 
-const tenant = require('../../gell-namespace/domain/tenant');
-const application = require('../../gell-namespace/domain/application');
+const tenant = require('gell-namespace/domain/tenant');
+const application = require('gell-namespace/domain/application');
 const member = require('gell-user/domain/member');
 
 function setupTypes(deps) {

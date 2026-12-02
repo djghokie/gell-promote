@@ -5,7 +5,7 @@ const executionsSnapshot = require('../../gell-job/snapshot/executions');
 const executionSnapshot = require('../../gell-job/snapshot/execution');
 
 const runtime = require('../../gell-runtime/mocha');
-const ecosystem = require('../../gell-namespace/domain/ecosystem');
+const ecosystem = require('gell-namespace/domain/ecosystem');
 
 const bootstrap = require('./bootstrap');
 

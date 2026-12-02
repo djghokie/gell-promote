@@ -2,8 +2,8 @@ const sessionQueries = require('gell-session/dynamodb/queries');
 
 const MockStore = require('gell-aws-dynamodb/mock/store');
 
-const tenant = require('../../gell-namespace/domain/tenant');
-const application = require('../../gell-namespace/domain/application');
+const tenant = require('gell-namespace/domain/tenant');
+const application = require('gell-namespace/domain/application');
 
 function setupTypes() {
     this.registerType(tenant);

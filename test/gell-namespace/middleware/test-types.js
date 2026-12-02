@@ -9,7 +9,7 @@ const bus = require('gell-dispatch/bus');
 const { Types } = require('gell-registry/types');
 const browser = require('gell-web/domain/browser');
 
-const typesMiddleware = require('../../../gell-namespace/middleware/types');
+const typesMiddleware = require('gell-namespace/middleware/types');
 
 const TYPE = 'UNITTEST#ITEM';
 const model = { attributes: { type: { type: 'string', default: TYPE } } };

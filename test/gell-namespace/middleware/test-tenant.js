@@ -10,9 +10,9 @@ const attributes = require('gell-dispatch/middleware/attributes');
 const { Types } = require('gell-registry/types');
 const browser = require('gell-web/domain/browser');
 
-const tenant = require('../../../gell-namespace/domain/tenant');
+const tenant = require('gell-namespace/domain/tenant');
 
-const tenantMiddleware = require('../../../gell-namespace/middleware/tenant');
+const tenantMiddleware = require('gell-namespace/middleware/tenant');
 
 const TENANT_ID = 'TEST:TENANT';
 

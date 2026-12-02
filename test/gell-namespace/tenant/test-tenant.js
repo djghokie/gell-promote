@@ -9,10 +9,10 @@ const { compile } = require('gell-domain/type/compiler');
 const MockStore = require('gell-aws-dynamodb/mock/store');
 const { Types } = require('gell-registry/types');
 
-const tenant = require('../../../gell-namespace/domain/tenant');
+const tenant = require('gell-namespace/domain/tenant');
 const member = require('gell-user/domain/member');
-const tenantItems = require('../../../gell-namespace/tenant/snapshot/items');
-const deleteTenant = require('../../../gell-namespace/tenant/action/delete');
+const tenantItems = require('gell-namespace/tenant/snapshot/items');
+const deleteTenant = require('gell-namespace/tenant/action/delete');
 
 const note = require('./modules/note');
 

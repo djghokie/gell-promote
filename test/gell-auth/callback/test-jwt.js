@@ -7,7 +7,7 @@ const bootstrap = require('../bootstrap');
 
 const user = require('gell-user/domain/user');
 
-const tenant = require('../../../gell-namespace/domain/tenant');
+const tenant = require('gell-namespace/domain/tenant');
 const userCreate = require('gell-user/event/create');
 const memberCreate = require('gell-user/member/event/create');
 const jwt = require('../../../gell-auth/callback/jwt');
