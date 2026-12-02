@@ -6,7 +6,7 @@ const runtime = require('../../../gell-runtime/mocha');
 
 const bootstrap = require('../bootstrap');
 
-const browser = require('../../../gell-web/domain/browser');
+const browser = require('gell-web/domain/browser');
 
 const authorizer = require('../../../gell-auth/middleware/authorizer');
 

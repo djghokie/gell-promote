@@ -2,7 +2,7 @@ const assert = require('assert');
 const _ = require('lodash');
 
 const sessionCallback = require('../../../gell-auth/callback/session');
-const browser = require('../../../gell-web/domain/browser');
+const browser = require('gell-web/domain/browser');
 
 describe('session callback', function() {
     let callback, session;

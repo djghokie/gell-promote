@@ -20,7 +20,8 @@
     "gell-runtime": "^0.7.0",
     "gell-schedule": "^0.3.2",
     "gell-session": "^1.12.0",
-    "gell-web": "^0.6.0",
+    "gell-user": "^0.2.0",
+    "gell-web": "^1.0.0",
     "require-all": "^3.0.0",
     "uuid": "^9.0.1"
   },

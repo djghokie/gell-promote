@@ -1,15 +1,15 @@
 const sessionQueries = require('gell-session/dynamodb/queries');
-const webQueries = require('../../gell-web/dynamodb/queries');
+const userQueries = require('gell-user/dynamodb/queries');
 
 const MockStore = require('gell-aws-dynamodb/mock/store');
 
-const user = require('gell-web/domain/user');
+const user = require('gell-user/domain/user');
 
 const { Types } = require('gell-registry/types');
 
 const tenant = require('../../gell-namespace/domain/tenant');
 const application = require('../../gell-namespace/domain/application');
-const member = require('../../gell-web/member/domain/member');
+const member = require('gell-user/domain/member');
 
 function setupTypes(deps) {
     const types = new Types();
@@ -23,7 +23,7 @@ function setupTypes(deps) {
 
 function setupStore(deps) {
     const store = new MockStore('id', undefined, deps);
-    [sessionQueries, webQueries].forEach(mod => store.queries.registerModule(mod));
+    [sessionQueries, userQueries].forEach(mod => store.queries.registerModule(mod));
     
     deps.define('store', store);
     this.store = store;

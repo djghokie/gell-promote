@@ -5,11 +5,11 @@ const runtime = require('../../../gell-runtime/mocha');
 
 const bootstrap = require('../bootstrap');
 
-const user = require('gell-web/domain/user');
+const user = require('gell-user/domain/user');
 
 const tenant = require('../../../gell-namespace/domain/tenant');
-const userCreate = require('../../../gell-web/user/event/create');
-const memberCreate = require('../../../gell-web/member/event/create');
+const userCreate = require('gell-user/event/create');
+const memberCreate = require('gell-user/member/event/create');
 const jwt = require('../../../gell-auth/callback/jwt');
 
 describe('jwt callback', function() {

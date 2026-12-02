@@ -8,7 +8,7 @@ const MockStore = require('gell-aws-dynamodb/mock/store');
 const bus = require('gell-dispatch/bus');
 const attributes = require('gell-dispatch/middleware/attributes');
 const { Types } = require('gell-registry/types');
-const browser = require('../../../gell-web/domain/browser');
+const browser = require('gell-web/domain/browser');
 
 const tenant = require('../../../gell-namespace/domain/tenant');
 

@@ -4,7 +4,7 @@ const EventEmitter = require('events');
 const { getServerSession } = require("next-auth");
 
 const { State } = require('gell');
-const browser = require('../../gell-web/domain/browser');
+const browser = require('gell-web/domain/browser');
 
 // const sessionLoader = require('gell-web/middlware/session');
 // const apiAuthorizer = require('gell-web/middlware/authorizer');

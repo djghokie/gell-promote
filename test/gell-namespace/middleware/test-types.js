@@ -7,7 +7,7 @@ const resolver = require('../../../gell-stereotype/dispatch/resolver');
 
 const bus = require('gell-dispatch/bus');
 const { Types } = require('gell-registry/types');
-const browser = require('../../../gell-web/domain/browser');
+const browser = require('gell-web/domain/browser');
 
 const typesMiddleware = require('../../../gell-namespace/middleware/types');
 

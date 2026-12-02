@@ -1,8 +1,8 @@
 const assert = require('assert');
 const _ = require('lodash');
 
-const userLookup = require('../../gell-web/user/snapshot/user');
-const memberLookup = require('../../gell-web/member/snapshot/member');
+const userLookup = require('gell-user/snapshot/lookup');
+const memberLookup = require('gell-user/member/snapshot/member');
 
 /**
  * Exposes the USER's identity in the token
