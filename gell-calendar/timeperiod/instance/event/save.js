@@ -21,7 +21,7 @@ exports.__metadata = {
                 id: { type: 'string', optional: true },
                 timePeriodId: 'string',
                 name: { type: 'string', optional: true },
-                // NOTE: checked by the app's dispatch bus (gell-promote/gell-dispatch/middleware/arguments)
+                // NOTE: checked by the app's dispatch bus (gell-dispatch/middleware/arguments)
                 startTs: {
                     type: 'timestamp',
                     validate: startTs => Number.isFinite(parseTs(startTs)) || `startTs is not a valid date (startTs=${startTs})`,
