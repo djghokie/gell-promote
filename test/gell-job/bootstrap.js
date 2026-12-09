@@ -36,8 +36,8 @@ exports.beforeEach = function() {
     this.deps.alias('store', 'sessionStore');
     this.deps.define('jobs', {});
 
-    const { __events: events } = discover([`${__dirname}/../../gell-job`]);
-    Object.keys(events).forEach(name => this.events[name] = events[name]);
+    const { events } = discover([`${__dirname}/../../gell-job`]);
+    Object.assign(this.events, events.snapshot());
 
     this.store = store;
     this.operator_ = browser.materialize({ userId: 'operator@example.com' });

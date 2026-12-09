@@ -1,3 +1,5 @@
+const { describeDefinition } = require('gell-metadata/describe');
+
 exports.__metadata = {
     name: 'store.named.operation',
     description: 'describes a registered named operation',
@@ -11,7 +13,7 @@ exports.__metadata = {
 function doDescribe(name, deps) {
     const { store } = deps.resolve('store');
 
-    return store.operations.describe(name);
+    return describeDefinition(store.operations.get(name));
 }
 
 exports.api = async function({ params={}, deps }) {

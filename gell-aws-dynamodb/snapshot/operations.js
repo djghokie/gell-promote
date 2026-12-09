@@ -1,3 +1,5 @@
+const { describeDefinition } = require('gell-metadata/describe');
+
 exports.__metadata = {
     name: 'store.named.operations',
     description: 'returns all registered named operations',
@@ -14,7 +16,7 @@ function doList(deps) {
     const registry_ = store.operations;
 
     return Array.from(registry_.names())
-        .map(name => registry_.describe(name))
+        .map(name => describeDefinition(registry_.get(name)))
         .sort((a, b) => a.name.localeCompare(b.name))
         ;
 }

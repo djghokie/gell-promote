@@ -1,5 +1,7 @@
 const assert = require('assert');
 
+const { describeDefinition } = require('gell-metadata/describe');
+
 exports.__metadata = {
     name: 'store.named.query',
     description: 'describes a registered named query',
@@ -13,7 +15,7 @@ exports.__metadata = {
 function doDescribe(name, deps) {
     const { store } = deps.resolve('store');
 
-    return store.queries.describe(name);
+    return describeDefinition(store.queries.get(name));
 }
 
 exports.api = async function({ params={}, deps }) {

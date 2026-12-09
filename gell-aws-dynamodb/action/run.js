@@ -1,5 +1,7 @@
 const assert = require('assert');
 
+const { describeDefinition } = require('gell-metadata/describe');
+
 const DEFAULT_LIMIT = 100;
 const MAX_LIMIT = 1000;
 
@@ -80,7 +82,7 @@ async function doRun(params, deps) {
 
     const { name, args={}, limit=DEFAULT_LIMIT } = params;
 
-    const query$ = store.queries.describe(name);
+    const query$ = describeDefinition(store.queries.get(name));
 
     if (!query$) return;
 

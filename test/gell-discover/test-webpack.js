@@ -21,11 +21,11 @@ describe.skip('webpack based discovery', function() {
         })
     
         it('no paths', function() {
-            const registry_ = discover();
+            const { types, events, snapshots } = discover();
 
-            const registry$ = registry_.snapshot();
-
-            assert.deepStrictEqual(registry$, { type: 'GELL#REGISTRY' });
+            assert.deepStrictEqual(types.snapshot(), {});
+            assert.deepStrictEqual(events.snapshot(), {});
+            assert.deepStrictEqual(snapshots.snapshot(), {});
         })
     })
 })

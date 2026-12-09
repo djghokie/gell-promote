@@ -26,8 +26,8 @@ describe('gell-document', function() {
         this.deps.alias('store', 'sessionStore');
         this.store = store;
 
-        const { __events: events } = discover([`${__dirname}/../../gell-document`]);
-        Object.keys(events).forEach(name => this.events[name] = events[name]);
+        const { events } = discover([`${__dirname}/../../gell-document`]);
+        Object.assign(this.events, events.snapshot());
 
         this.operator_ = browser.materialize({ userId: 'operator@example.com' });
     })
