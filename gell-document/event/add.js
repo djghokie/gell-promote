@@ -10,7 +10,7 @@ const { apply } = require('./refresh');
  *    the file, with one signer role (params.placeholder, default 'Signer'), to finish in its editor (editUrl)
  *  - or params.serviceTemplateId: a template already built at the service - its id, or a link to it that the
  *    service can read the id from (signing.templateIdOf)
- *  - params.addedBy (optional): who added it
+ *  - params.addedBy (optional): who added it, e.g. the caller's user ({ id, name, email })
  *  - the first ACTIVE template of a name becomes the default
  *  - context.$txn; returns the DOCUMENT#TEMPLATE state, checked (see ./refresh)
  */
@@ -26,7 +26,7 @@ exports.__metadata = {
                 filename: { type: 'string', optional: true },
                 serviceTemplateId: { type: 'string', optional: true },
                 placeholder: { type: 'string', optional: true },
-                addedBy: { type: 'string', optional: true },
+                addedBy: { type: 'complex', optional: true },
             },
             context: {
                 $txn: 'state'

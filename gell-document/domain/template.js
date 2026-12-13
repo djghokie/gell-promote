@@ -62,7 +62,10 @@ const model = {
             description: 'why documents cannot be signed from it yet (empty when ready)'
         },
         checkedTs: 'timestamp',
-        addedBy: 'string',
+        addedBy: {
+            type: 'complex',
+            description: 'who added it, e.g. the caller\'s user ({ id, name, email })'
+        },
         archivedTs: 'timestamp',
     },
 
