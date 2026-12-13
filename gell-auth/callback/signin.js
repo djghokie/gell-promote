@@ -1,7 +1,7 @@
 const assert = require('assert');
 const _ = require('lodash');
 
-const userLookup = require('gell-user/snapshot/lookup');
+const userLookup = require('../../gell-user/snapshot/lookup');
 
 /**
  * Creates a new NextAuth signIn callback

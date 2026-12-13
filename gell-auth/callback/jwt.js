@@ -1,7 +1,7 @@
 const assert = require('assert');
 const _ = require('lodash');
 
-const userLookup = require('gell-user/snapshot/lookup');
+const userLookup = require('../../gell-user/snapshot/lookup');
 const memberLookup = require('gell-user/member/snapshot/member');
 
 /**
@@ -13,6 +13,7 @@ function setIdentity(token, user$) {
     token.sub = user$.id;
     token.userId = user$.userId;
     token.email = user$.email;
+    token.displayName = user$.displayName;
     token.applicationId = user$.parentId;
 }
 

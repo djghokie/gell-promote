@@ -26,7 +26,8 @@ module.exports = function() {
      *  - userId: the USER's userId (email); the gell-session Session identity
      *  - tenantId: TENANT selected after sign in (jwt callback); absent until selected
      *  - role: the USER's role in the TENANT (its MEMBER); absent until a TENANT is selected
-     *  - user: NextAuth's default user (name, email, image) plus id (token sub), firstName, lastName, role
+     *  - user: the USER who is signed in, { id (token sub), displayName, email } - the caller's user, recorded as who
+     *    did something (e.g. recordedBy)
      *  - expires: from NextAuth
      *
      * WIP: this is subject to change and hasn't been fully thought out yet
@@ -44,7 +45,7 @@ module.exports = function() {
         if (!token) return session;
 
         const { user: user$={}, expires } = session;
-        const { sub, firstName, lastName, role, tenantId } = token;
+        const { sub, displayName, role, tenantId } = token;
         const email = token.email || user$.email;
 
         return defined({
@@ -52,12 +53,9 @@ module.exports = function() {
             tenantId,
             role,
             user: defined({
-                ...user$,
                 id: sub,
+                displayName,
                 email,
-                firstName,
-                lastName,
-                role,
             }),
             expires,
         });

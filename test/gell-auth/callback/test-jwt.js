@@ -19,7 +19,7 @@ describe('jwt callback', function() {
     let application, store, bluehour, callback, token;
 
     beforeEach(function() {
-        this.createUser = async function(userId) {
+        this.createUser = async function(userId, displayName) {
             const user_ = await userCreate.effect({
                 params: {
                     email: userId
@@ -29,6 +29,8 @@ describe('jwt callback', function() {
                 },
                 deps: this.deps
             });
+
+            if (displayName) user_.set('displayName', displayName);
 
             await store.save(user_);
 
@@ -96,12 +98,13 @@ describe('jwt callback', function() {
         it('populates identity from the USER', async function() {
             const userId = 'viewer@test.com';
 
-            const user_ = await this.createUser(userId);
+            const user_ = await this.createUser(userId, 'Vera Viewer');
 
             await callback({ token, user: { email: userId }, account });
 
             assert.strictEqual(token.sub, user_.get('id'));
             assert.strictEqual(token.userId, userId);
+            assert.strictEqual(token.displayName, 'Vera Viewer');
             assert.strictEqual(token.applicationId, 'ADMIN');
         })
 
@@ -120,11 +123,12 @@ describe('jwt callback', function() {
 
     describe('credentials', function() {
         it('populates identity from the authorized USER', async function() {
-            const user$ = { id: '123', userId: 'user@test.com', email: 'user@test.com', parentId: 'ADMIN' };
+            const user$ = { id: '123', userId: 'user@test.com', email: 'user@test.com', displayName: 'Ursula User', parentId: 'ADMIN' };
 
             await callback({ token, user: user$, account: { provider: 'passwordless' } });
 
             assert.strictEqual(token.sub, '123');
+            assert.strictEqual(token.displayName, 'Ursula User');
             assert.strictEqual(token.userId, 'user@test.com');
             assert.strictEqual(token.applicationId, 'ADMIN');
             assert.strictEqual(token.role, undefined);
