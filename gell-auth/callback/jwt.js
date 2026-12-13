@@ -108,6 +108,12 @@ module.exports = function(application, deps) {
             setIdentity(token, user);
         }
 
+        if (trigger === 'update' && token.userId) {
+            const user_ = await userLookup.effect({ params: { userId: token.userId }, context: { application }, deps });
+
+            if (user_) token.displayName = user_.snapshotAttribute('displayName');
+        }
+
         if (trigger === 'update' && session && 'tenantId' in session) {
             await selectTenant(token, session.tenantId, application, deps);
         }

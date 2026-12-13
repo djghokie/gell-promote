@@ -135,6 +135,26 @@ describe('jwt callback', function() {
         })
     })
 
+    describe('update (identity refresh)', function() {
+        beforeEach(async function() {
+            await this.createUser('named@test.com', 'Nina Named');
+
+            token = { sub: '123', userId: 'named@test.com', applicationId: 'ADMIN', displayName: 'Old Name' };
+        })
+
+        it('refreshes the displayName from the USER', async function() {
+            await callback({ token, trigger: 'update', session: {} });
+
+            assert.strictEqual(token.displayName, 'Nina Named');
+        })
+
+        it('ignores a displayName passed to update', async function() {
+            await callback({ token, trigger: 'update', session: { displayName: 'Someone Else' } });
+
+            assert.strictEqual(token.displayName, 'Nina Named');
+        })
+    })
+
     describe('update (tenant selection)', function() {
         beforeEach(async function() {
             await this.createMember('viewer@test.com', 'viewer');
