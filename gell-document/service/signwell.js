@@ -185,7 +185,7 @@ module.exports = function signwell({ apiKey, webhookId, testMode=true, baseUrl=B
                         { id: '1', placeholder_name: placeholder, name: signer.name, email: signer.email, send_email: false },
                         ...cosigners.map((c, i) => ({ id: String(i + 2), placeholder_name: c.placeholder, name: c.name, email: c.email, send_email: false })),
                     ],
-                    template_fields: Object.entries(values).map(([apiId, value]) => ({ api_id: apiId, value: String(value) })),
+                    ...(Object.keys(values).length > 0 ? { template_fields: Object.entries(values).map(([apiId, value]) => ({ api_id: apiId, value: String(value) })) } : {}),
                     metadata,
                 }
             });

@@ -43,9 +43,10 @@ module.exports = function fake() {
         calls,
 
         /**
-         * A finished template, ready to sign from: one signer role, a signature field and text fields for apiIds
+         * A finished template, ready to sign from: one signer role, a signature field, text fields for apiIds and
+         * date fields for dateIds
          */
-        defineTemplate({ id=`fake-template-${++sequence}`, name='Agreement', placeholder='Signer', apiIds=[], status='Available', fields, cosigner }={}) {
+        defineTemplate({ id=`fake-template-${++sequence}`, name='Agreement', placeholder='Signer', apiIds=[], dateIds=[], status='Available', fields, cosigner }={}) {
             const company = cosigner && (cosigner.placeholder || 'Company');
 
             templates[id] = {
@@ -60,6 +61,7 @@ module.exports = function fake() {
                 ],
                 fields: fields || [
                     ...apiIds.map(apiId => ({ apiId, type: 'text', placeholder })),
+                    ...dateIds.map(apiId => ({ apiId, type: 'date', placeholder })),
                     { apiId: 'Signature_1', type: 'signature', placeholder },
                     ...(cosigner ? [{ apiId: 'Signature_2', type: 'signature', placeholder: company }] : []),
                 ],

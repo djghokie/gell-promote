@@ -202,7 +202,7 @@ describe('gell-document signwell', function() {
         it('describes the fields of every file with their signer role', async function() {
             const { fetch, requests } = fakeFetch({ json: {
                 id: 't-1', status: 'Available', placeholders: [{ id: '1', name: 'Employee', signing_order: 1 }],
-                fields: [[{ api_id: 'fullName', type: 'text', placeholder_name: 'Employee' }], [{ api_id: 'Signature_1', type: 'signature', placeholder_name: 'Employee' }]],
+                fields: [[{ api_id: 'fullName', type: 'text', placeholder_name: 'Employee' }, { api_id: 'startDate', type: 'date', placeholder_name: 'Employee', date_format: 'MM/DD/YYYY' }], [{ api_id: 'Signature_1', type: 'signature', placeholder_name: 'Employee' }]],
             } });
             const service = signwell({ apiKey: 'key', webhookId: WEBHOOK_ID, fetch });
 
@@ -213,6 +213,7 @@ describe('gell-document signwell', function() {
             assert.deepStrictEqual(result.placeholders, [{ id: '1', name: 'Employee' }]);
             assert.deepStrictEqual(result.fields, [
                 { apiId: 'fullName', type: 'text', placeholder: 'Employee' },
+                { apiId: 'startDate', type: 'date', placeholder: 'Employee' },
                 { apiId: 'Signature_1', type: 'signature', placeholder: 'Employee' },
             ]);
         })
@@ -291,6 +292,7 @@ describe('gell-document signwell', function() {
 
             assert.strictEqual(result.signingUrl, 'https://sign/doc-1/1', "the signer's url");
             assert.strictEqual(request.body.apply_signing_order, true);
+            assert.strictEqual(request.body.template_fields, undefined, 'no field values, no template_fields');
             assert.deepStrictEqual(request.body.recipients, [
                 { id: '1', placeholder_name: 'Employee', name: 'Dee Driver', email: 'dee@example.com', send_email: false },
                 { id: '2', placeholder_name: 'Company', name: 'Owner', email: 'owner@example.com', send_email: false },
