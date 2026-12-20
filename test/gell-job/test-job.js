@@ -3,6 +3,7 @@ const assert = require('assert');
 const execution = require('../../gell-job/domain/execution');
 const executionsSnapshot = require('../../gell-job/snapshot/executions');
 const executionSnapshot = require('../../gell-job/snapshot/execution');
+const paramsSnapshot = require('../../gell-job/snapshot/params');
 
 const runtime = require('../../gell-runtime/mocha');
 const ecosystem = require('gell-namespace/domain/ecosystem');
@@ -23,11 +24,11 @@ function registerJob(name, run=async () => {}, more={}) {
     return jobs[name];
 }
 
-function startJob(name) {
+function startJob(name, jobParams) {
     return this.action({
         route: 'gell.job.start#action',
         caller: this.operator_,
-        params: name ? { name } : {},
+        params: { ...(name ? { name } : {}), ...(jobParams ? { params: jobParams } : {}) },
         // NOTE: the admin bus puts the ECOSYSTEM on every action's context (namespace middleware)
         context: { ecosystem_: ecosystem.materialize({ id: NAMESPACE }) },
         deps: this.deps
@@ -72,6 +73,23 @@ describe('gell-job', function() {
             assert.strictEqual(resolved.greeting, 'hello');
             assert.strictEqual(deps.resolveSingle('greeting'), 'hello');
             assert(deps.resolveSingle('store'), 'missing store');
+        })
+
+        it('runs the job with the given params', async function() {
+            let given;
+            registerJob.call(this, 'test.job', async params => { given = params; });
+
+            await startJob.call(this, 'test.job', { driver: 'Casey', trips: 2 });
+
+            assert.deepStrictEqual(given, { driver: 'Casey', trips: 2 });
+        })
+
+        it('saves the params on the JOB EXECUTION', async function() {
+            const execution_ = await startJob.call(this, 'test.job', { driver: 'Casey' });
+
+            const execution$ = await lookupStored.call(this, execution_);
+
+            assert.deepStrictEqual(execution$.params, { driver: 'Casey' });
         })
 
         it('returns COMPLETED JOB EXECUTION', async function() {
@@ -136,6 +154,37 @@ describe('gell-job', function() {
 
         it('requires name', async function() {
             await assert.rejects(startJob.call(this), /name/);
+        })
+    })
+
+    describe('gell.job.params', function() {
+        it('returns the declared params in order', async function() {
+            registerJob.call(this, 'test.job', undefined, {
+                __metadata: {
+                    name: 'test.job',
+                    params: {
+                        driver: { type: 'string', description: 'who drives' },
+                        trips: { type: 'number', optional: true },
+                        day: 'string',
+                    }
+                },
+            });
+
+            const params$ = await paramsSnapshot.api({ params: { name: 'test.job' }, deps: this.deps });
+
+            assert.deepStrictEqual(params$, [
+                { name: 'driver', type: 'string', optional: false, description: 'who drives' },
+                { name: 'trips', type: 'number', optional: true, description: undefined },
+                { name: 'day', type: 'string', optional: false, description: undefined },
+            ]);
+        })
+
+        it('returns no params for a job that declares none', async function() {
+            assert.deepStrictEqual(await paramsSnapshot.api({ params: { name: 'test.other' }, deps: this.deps }), []);
+        })
+
+        it('reports unknown job as 404', async function() {
+            await assert.rejects(paramsSnapshot.api({ params: { name: 'test.missing' }, deps: this.deps }), e => e.status === 404);
         })
     })
 

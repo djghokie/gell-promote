@@ -18,6 +18,7 @@ const __metadata = {
         action: {
             params: {
                 name: 'string',
+                params: { type: 'object', optional: true },
             },
         }
     },
@@ -32,7 +33,7 @@ const initiate = createInitiate(__metadata, execution);
  * dependencies (exports.dependencies) are branched into deps, and the dependencies the job declares
  * (__metadata.dependencies) are resolved for run's second argument
  *
- * WIP: params are always {} (cli.js passes {} too)
+ * NOTE: params are the job's own inputs, as given to gell.job.start (a job declares them in __metadata.params; see gell.job.params)
  */
 async function runJob(job, params, deps) {
     const { __metadata: { name, dependencies: declared={} }, dependencies } = job;
@@ -78,14 +79,14 @@ exports.action = async function({ params={}, context={}, deps }) {
 
     logger.info('executing action (name="gell.job.start")');
 
-    const { name } = params;
+    const { name, params: jobParams={} } = params;
 
     assert(name, 'name is required');
 
     const job = jobs[name];
     assert(job, `job not found (name=${name})`);
 
-    const running$ = { jobName: name, status: 'RUNNING' };
+    const running$ = { jobName: name, params: jobParams, status: 'RUNNING' };
     const running_ = types ? types.instance(execution.TYPE, running$) : execution.materialize(running$);
 
     const execution_ = await commit(deps, $txn => initiate.effect({
@@ -99,7 +100,7 @@ exports.action = async function({ params={}, context={}, deps }) {
     }));
 
     try {
-        await runJob(job, {}, deps);
+        await runJob(job, jobParams, deps);
     } catch (e) {
         logger.error(`job failed (name="${name}"; executionId=${execution_.get('id')}; reason=${e.message})`);
 
