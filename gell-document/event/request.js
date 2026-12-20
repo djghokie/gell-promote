@@ -13,8 +13,10 @@ const { check } = require('./refresh');
  * e.g. ../service/signwell), and returns where the signer signs
  *  - params.name: what the document is (e.g. 'hr.employee.agreement')
  *  - params.templateId (optional): the DOCUMENT#TEMPLATE chosen for the record; the default template otherwise
- *  - params.values: merge field values { field: value } - sent for the template's text fields whose API id is
- *    the field name; the template's other fields are the signer's
+ *  - params.values: merge field values { field: value } - sent for the template's text and date fields whose API
+ *    id is the field name; a date field's YYYY-MM-DD value is sent as noon UTC that day (the service takes a
+ *    timestamp, and noon is the same calendar day across the Americas and Europe); the template's other fields
+ *    are the signer's
  *  - params.signer: { name, email }; params.data (optional): application values kept with the signature
  *  - params.redirectUrl / declineRedirectUrl (optional): where the service sends the signer afterwards
  *  - params.label (optional): what the document is called in error messages (default 'document')
@@ -22,7 +24,7 @@ const { check } = require('./refresh');
  *  - the template is checked at the service first (it may have been edited there since it was added)
  *  - the signer takes the template's open role; roles with a preassigned recipient (e.g. the company) are
  *    cosigners, who sign after the signer (signing order) - the request is COMPLETED once everyone signed
- *  - a PENDING request from the same template, with the same data and signer, is reused (the signer left and
+ *  - a PENDING request from the same template, with the same field values, data and signer, is reused (the signer left and
  *    came back); any other PENDING request for the record is cancelled first, so only one can be signed - but
  *    not one the signer has signed that waits for its cosigners (refused)
  *  - returns { request_, signingUrl }; the service reports the outcome to ./webhook
@@ -53,6 +55,12 @@ exports.__metadata = {
     }
 }
 
+const FILLABLE = ['text', 'date'];
+
+function dateValue(value) {
+    return /^\d{4}-\d{2}-\d{2}$/.test(String(value)) ? `${value}T12:00:00Z` : value;
+}
+
 function keyOf(record) {
     return typeof record.snapshotPartial === 'function' ? record.snapshotPartial(['type', 'id']) : record;
 }
@@ -79,11 +87,28 @@ exports.effect = async function({ params={}, context={}, deps }) {
     // signed by the signer, waiting for the cosigners: not to be replaced (cancel it first to ask again)
     if (pending_.some(r_ => r_.snapshotAttribute('signerSignedTs'))) throw invalid(`the ${label} is already signed and waiting for a counter-signature`);
 
+    const described = await signing.template(t$.serviceTemplateId);
+    const problems = check(described);
+
+    if (problems.length > 0) {
+        logger.warn(`document template is not ready at the service (id=${t$.id}; problems=${problems.join('; ')})`);
+        throw invalid(`the ${label} is not ready yet`);
+    }
+
+    // only the template's own text and date fields: the rest of the values have nowhere to go
+    const filled = {};
+    for (const field of described.fields.filter(f => FILLABLE.includes(f.type))) {
+        if (values[field.apiId] === undefined) continue;
+
+        filled[field.apiId] = field.type === 'date' ? dateValue(values[field.apiId]) : values[field.apiId];
+    }
+
     const reusable_ = pending_.find(r_ => {
-        const r$ = r_.snapshotPartial(['templateId', 'data', 'signer', 'service']);
+        const r$ = r_.snapshotPartial(['templateId', 'values', 'data', 'signer', 'service']);
 
         return r$.templateId === t$.id &&
             r$.service === signing.name &&
+            _.isEqual(r$.values || {}, filled) &&
             _.isEqual(r$.data || {}, data || {}) &&
             (r$.signer || {}).email === signer.email &&
             (r$.signer || {}).name === signer.name;
@@ -97,17 +122,6 @@ exports.effect = async function({ params={}, context={}, deps }) {
         return { request_: reusable_, signingUrl };
     }
 
-    const described = await signing.template(t$.serviceTemplateId);
-    const problems = check(described);
-
-    if (problems.length > 0) {
-        logger.warn(`document template is not ready at the service (id=${t$.id}; problems=${problems.join('; ')})`);
-        throw invalid(`the ${label} is not ready yet`);
-    }
-
-    // only the template's own text fields: the rest of the values have nowhere to go
-    const apiIds = described.fields.filter(f => f.type === 'text').map(f => f.apiId);
-    const filled = _.pick(values, apiIds);
     const placeholder = described.placeholders.find(p => !p.assigned);
     const cosigners = described.placeholders
         .filter(p => p.assigned)

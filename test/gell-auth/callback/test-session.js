@@ -27,8 +27,7 @@ describe('session callback', function() {
             token = {
                 sub: 'user-id',
                 email: 'user@test.com',
-                firstName: 'Test',
-                lastName: 'User',
+                displayName: 'Test User',
                 role: 'administrator',
                 tenantId: 'TEST:TENANT',
             };
@@ -40,13 +39,9 @@ describe('session callback', function() {
                 tenantId: 'TEST:TENANT',
                 role: 'administrator',
                 user: {
-                    name: 'Test User',
-                    email: 'user@test.com',
-                    image: 'https://example.test/u.png',
                     id: 'user-id',
-                    firstName: 'Test',
-                    lastName: 'User',
-                    role: 'administrator',
+                    displayName: 'Test User',
+                    email: 'user@test.com',
                 },
                 expires: '2026-12-07T00:00:00.000Z',
             });
@@ -107,6 +102,10 @@ describe('session callback', function() {
 
             assert(!hasUndefined(session$));
             assert.doesNotThrow(() => JSON.parse(JSON.stringify(session$)));
+        })
+
+        it('has a user without a displayName until the USER has one', function() {
+            assert.deepStrictEqual(session$.user, { id: 'user-id', email: 'user@test.com' });
         })
 
         it('keeps the userId', function() {
