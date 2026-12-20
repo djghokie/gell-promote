@@ -3,6 +3,9 @@ const assert = require('assert');
 const create = require('../../gell-workflow/action/create');
 const transition = require('../../gell-workflow/action/transition');
 const lookup = require('../../gell-workflow/snapshot/workflow');
+const events = require('../../gell-workflow/snapshot/events');
+
+const event = require('../../gell-workflow/domain/event');
 
 const runtime = require('../../gell-runtime/mocha');
 
@@ -10,7 +13,9 @@ const bootstrap = require('./bootstrap');
 
 const { NAMESPACE, TYPE, model } = bootstrap;
 const NAMESPACED_TYPE = `${NAMESPACE}::${TYPE}`;
+const NAMESPACED_EVENT_TYPE = `${NAMESPACE}::${event.TYPE}`;
 const UNKNOWN_ID = '00000000-0000-4000-8000-000000000000';
+const USER = { id: 'user-1', email: 'operator@example.com', firstName: 'Op', lastName: 'Erator' };
 
 async function commit(store, f) {
     const $txn = store.write();
@@ -24,7 +29,12 @@ async function commit(store, f) {
 
 function createInstance(deps=this.deps) {
     return commit(this.store, $txn => create.effect({
-        context: { model, parent_: this.parent_, $txn },
+        context: {
+            model,
+            parent_: this.parent_,
+            user$: USER,
+            $txn
+        },
         deps
     }));
 }
@@ -40,7 +50,11 @@ function lookupInstance(id, params={}, deps=this.deps) {
 function transitionInstance(instance_, status) {
     return commit(this.store, $txn => transition.effect({
         params: { status },
-        context: { workflow_: instance_, $txn },
+        context: {
+            workflow_: instance_,
+            user$: USER,
+            $txn
+        },
         deps: this.deps
     }));
 }
@@ -67,6 +81,82 @@ describe('gell-workflow', function() {
 
             assert.strictEqual(instance$.type, TYPE);
             assert.strictEqual(instance$.status, 'INITIATED');
+        })
+
+        it('saves an initiated TRANSITION event under the instance', async function() {
+            const instance_ = await createInstance.call(this);
+
+            const events = await this.store.drain('session.children', { parentId: instance_.get('id'), type: NAMESPACED_EVENT_TYPE });
+
+            assert.strictEqual(events.length, 1);
+
+            const [event$] = events;
+
+            assert.strictEqual(event$.eventType, 'TRANSITION');
+            assert.strictEqual(event$.description, 'Initiated');
+            assert.strictEqual(event$.endStatus, 'INITIATED');
+            assert.deepStrictEqual(event$.initiatedBy, USER);
+            assert(event$.initiatedTs);
+        })
+
+        it('saves the event without initiatedBy when no user is given', async function() {
+            const instance_ = await commit(this.store, $txn => create.effect({
+                context: {
+                    model,
+                    parent_: this.parent_,
+                    $txn
+                },
+                deps: this.deps
+            }));
+
+            const [event$] = await this.store.drain('session.children', { parentId: instance_.get('id'), type: NAMESPACED_EVENT_TYPE });
+
+            assert.strictEqual(event$.initiatedBy, undefined);
+        })
+
+        it('saves the event with the event model without a types registry', async function() {
+            const instance_ = await createInstance.call(this, this.untypedDeps);
+
+            const events = await this.store.drain('session.children', { parentId: instance_.get('id'), type: event.TYPE });
+
+            assert.strictEqual(events.length, 1);
+            assert.strictEqual(events[0].endStatus, 'INITIATED');
+        })
+    })
+
+    describe('workflow.events', function() {
+        it('returns the instance\'s events', async function() {
+            const instance_ = await createInstance.call(this);
+
+            const events$ = await events.effect({
+                params: { id: instance_.get('id') },
+                deps: this.deps
+            });
+
+            assert.strictEqual(events$.length, 1);
+            assert.strictEqual(events$[0].description, 'Initiated');
+            assert.deepStrictEqual(events$[0].initiatedBy, USER);
+        })
+
+        it('returns the events without a types registry', async function() {
+            const instance_ = await createInstance.call(this, this.untypedDeps);
+
+            const events$ = await events.effect({
+                params: { id: instance_.get('id') },
+                deps: this.untypedDeps
+            });
+
+            assert.strictEqual(events$.length, 1);
+            assert.strictEqual(events$[0].type, event.TYPE);
+        })
+
+        it('returns nothing for an unknown instance', async function() {
+            const events$ = await events.effect({
+                params: { id: UNKNOWN_ID },
+                deps: this.deps
+            });
+
+            assert.deepStrictEqual(events$, []);
         })
     })
 
@@ -125,6 +215,26 @@ describe('gell-workflow', function() {
             assert.strictEqual(instance$.status, 'TERMINATED');
         })
 
+        it('saves a TRANSITION event after the initiated event', async function() {
+            const created_ = await createInstance.call(this);
+
+            await transitionInstance.call(this, created_, 'TERMINATED');
+
+            const events$ = await events.effect({
+                params: { id: created_.get('id') },
+                deps: this.deps
+            });
+
+            assert.deepStrictEqual(events$.map(e$ => e$.description), ['Initiated', 'Terminated']);
+
+            const [, terminated$] = events$;
+
+            assert.strictEqual(terminated$.eventType, 'TRANSITION');
+            assert.strictEqual(terminated$.initialStatus, 'INITIATED');
+            assert.strictEqual(terminated$.endStatus, 'TERMINATED');
+            assert.deepStrictEqual(terminated$.initiatedBy, USER);
+        })
+
         it('answers a transition to the current status with 409', async function() {
             const created_ = await createInstance.call(this);
 
@@ -132,6 +242,13 @@ describe('gell-workflow', function() {
                 transitionInstance.call(this, created_, 'INITIATED'),
                 e => e.status === 409 && /already INITIATED/.test(e.message)
             );
+
+            const events$ = await events.effect({
+                params: { id: created_.get('id') },
+                deps: this.deps
+            });
+
+            assert.strictEqual(events$.length, 1);
         })
     })
 })
