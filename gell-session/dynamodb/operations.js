@@ -4,8 +4,7 @@ const _ = require('lodash');
 /**
  * Named transaction operations for sessions, beyond those in gell-session/dynamodb/operations
  *
- * Register alongside gell-session's operations on the session store (operationWrapper.dynamodb for
- * DynamoDB, operationWrapper.ut for the mock store).
+ * Register alongside gell-session's operations on the session store (store.operations.registerModule).
  */
 
 /**

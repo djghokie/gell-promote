@@ -5,7 +5,6 @@ const session = require('gell-session/domain/session');
 const javascript = require('gell-domain/binding/javascript');
 
 const MockStore = require('gell-aws-dynamodb/mock/store');
-const operationWrapper = require('gell-aws-dynamodb/operation-wrapper');
 
 const sessionOperations = require('gell-session/dynamodb/operations');
 const promoteOperations = require('../../../gell-session/dynamodb/operations');
@@ -33,8 +32,9 @@ describe('session deactivate', function() {
 	before(runtime.beforeAll);
 
 	beforeEach(async function() {
-		store = new MockStore();
-		store.writeOptions.namedOperations = operationWrapper.ut(Object.assign({}, sessionOperations, promoteOperations));
+		store = new MockStore('type', 'id', this.deps);
+		store.operations.registerModule(sessionOperations);
+		store.operations.registerModule(promoteOperations);
 
 		this.deps.define('store', store);
 
