@@ -1,6 +1,6 @@
-import { AUDIENCE, BROADCAST_AUDIENCE } from '../audiences.js';
+import { AUDIENCE, BROADCAST_AUDIENCE, STATS_AUDIENCE } from '../audiences.js';
 
-export { AUDIENCE, BROADCAST_AUDIENCE };
+export { AUDIENCE, BROADCAST_AUDIENCE, STATS_AUDIENCE };
 
 const CLOCK_SKEW = 30;
 

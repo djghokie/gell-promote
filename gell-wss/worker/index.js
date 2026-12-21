@@ -1,13 +1,17 @@
 import { DEFAULT_SERVICE, originAllowed, parseBroadcast } from './protocol.js';
-import { BROADCAST_AUDIENCE, parseRoles, verify } from './token.js';
+import { BROADCAST_AUDIENCE, STATS_AUDIENCE, parseRoles, verify } from './token.js';
 import { Hub, IDENTITY_HEADER, json } from './hub.js';
 
 export { Hub };
 
 const DEFAULT_HUB = 'default';
 
+function hubNameOf(env) {
+    return env.HUB_NAME || DEFAULT_HUB;
+}
+
 function hubOf(env) {
-    return env.HUB.get(env.HUB.idFromName(env.HUB_NAME || DEFAULT_HUB));
+    return env.HUB.get(env.HUB.idFromName(hubNameOf(env)));
 }
 
 function bearer(request) {
@@ -42,6 +46,36 @@ async function handleBroadcast(request, env) {
     }));
 }
 
+async function handleStats(request, env) {
+    if (request.method !== 'GET') return json({ error: 'method not allowed' }, 405);
+
+    const result = await verify(bearer(request), env.WSS_TOKEN_SECRET, { audience: STATS_AUDIENCE });
+
+    if (!result.ok) {
+        console.warn(`stats token refused (status=${result.status}; reason="${result.reason}")`);
+
+        return json({ error: result.reason }, result.status);
+    }
+
+    const response = await hubOf(env).fetch(new Request('https://hub/stats', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ name: hubNameOf(env) }),
+    }));
+
+    const hubStats = await response.json();
+
+    const version = env.CF_VERSION_METADATA;
+
+    return json({
+        ...hubStats,
+        worker: {
+            colo: request.cf?.colo ?? null,
+            version: version ? { id: version.id ?? null, tag: version.tag || null, timestamp: version.timestamp || null } : null,
+        },
+    });
+}
+
 export default {
     async fetch(request, env) {
         const url = new URL(request.url);
@@ -51,6 +85,7 @@ export default {
         }
 
         if (url.pathname === '/broadcast') return handleBroadcast(request, env);
+        if (url.pathname === '/stats') return handleStats(request, env);
 
         if (url.pathname !== '/connect') return json({ error: 'not found' }, 404);
 

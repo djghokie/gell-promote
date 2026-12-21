@@ -1,6 +1,6 @@
 import assert from 'node:assert';
 
-import { HEARTBEAT, HEARTBEAT_ACK, MAX_BROADCAST_BYTES, broadcast, originAllowed, parse, parseBroadcast, respond, welcome } from '../../gell-wss/worker/protocol.js';
+import { HEARTBEAT, HEARTBEAT_ACK, MAX_BROADCAST_BYTES, broadcast, connectionStats, originAllowed, parse, parseBroadcast, respond, stats, welcome } from '../../gell-wss/worker/protocol.js';
 
 const CONNECTION = { id: 'c-1', connectedAt: 1000, colo: 'SJC', pings: 0, connections: 2 };
 
@@ -161,6 +161,48 @@ describe('gell-wss worker protocol', function() {
 
             assert.strictEqual(reply.service, 'bhi-wss');
             assert.strictEqual(broadcast({ message: 'hi' }, { sub: 's' }, 'b-1', 2000, 'bhi-wss').service, 'bhi-wss');
+        });
+    });
+
+    describe('connectionStats', function() {
+        it('describes a connection and its user', function() {
+            const connection = {
+                id: 'c-1', connectedAt: 1000, colo: 'IAD', pings: 3, lastMessageAt: 1500,
+                identity: { sub: 'u-1', email: 'a@b.test', name: 'A', tenantId: 'T', role: 'administrator', exp: 2 },
+            };
+
+            assert.deepStrictEqual(connectionStats(connection, 1700), {
+                id: 'c-1', connectedAt: 1000, colo: 'IAD', pings: 3, lastMessageAt: 1500, lastHeartbeatAt: 1700, expiresAt: 2000,
+                user: { id: 'u-1', email: 'a@b.test', name: 'A', tenantId: 'T', role: 'administrator' },
+            });
+        });
+
+        it('fills in what an anonymous, idle connection lacks', function() {
+            assert.deepStrictEqual(connectionStats({ id: 'c-2', connectedAt: 1000 }), {
+                id: 'c-2', connectedAt: 1000, colo: null, pings: 0, lastMessageAt: null, lastHeartbeatAt: null, expiresAt: null, user: null,
+            });
+        });
+    });
+
+    describe('stats', function() {
+        it('counts connections and distinct users, oldest connection first', function() {
+            const sockets = [
+                { id: 'c-2', connectedAt: 2000, user: { id: 'u-1' } },
+                { id: 'c-1', connectedAt: 1000, user: { id: 'u-1' } },
+                { id: 'c-3', connectedAt: 3000, user: { id: 'u-2' } },
+            ];
+
+            const result = stats({ service: 'bhi-wss', hub: { name: 'default' }, config: {}, connections: sockets, now: 9 });
+
+            assert.strictEqual(result.service, 'bhi-wss');
+            assert.strictEqual(result.connections, 3);
+            assert.strictEqual(result.users, 2);
+            assert.deepStrictEqual(result.sockets.map(socket => socket.id), ['c-1', 'c-2', 'c-3']);
+            assert.strictEqual(result.serverTime, 9);
+        });
+
+        it('defaults the service name', function() {
+            assert.strictEqual(stats({ connections: [], now: 1 }).service, 'gell-wss');
         });
     });
 

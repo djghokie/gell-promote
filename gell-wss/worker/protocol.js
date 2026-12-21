@@ -30,7 +30,7 @@ export function welcome(connection, now) {
     };
 }
 
-function identityOf(connection) {
+export function identityOf(connection) {
     const identity = connection.identity;
 
     if (!identity) return null;
@@ -94,6 +94,33 @@ export function broadcast(body, sender, id, now, service = DEFAULT_SERVICE) {
         sentAt: typeof body.sentAt === 'number' ? body.sentAt : null,
         serverTime: now,
         service,
+    };
+}
+
+export function connectionStats(connection, lastHeartbeatAt) {
+    return {
+        id: connection.id,
+        connectedAt: connection.connectedAt,
+        colo: connection.colo ?? null,
+        pings: connection.pings || 0,
+        lastMessageAt: connection.lastMessageAt ?? null,
+        lastHeartbeatAt: lastHeartbeatAt ?? null,
+        expiresAt: connection.identity?.exp ? connection.identity.exp * 1000 : null,
+        user: identityOf(connection),
+    };
+}
+
+export function stats({ service = DEFAULT_SERVICE, hub, connections, config, now }) {
+    const sorted = [...connections].sort((a, b) => (a.connectedAt || 0) - (b.connectedAt || 0));
+
+    return {
+        service,
+        hub,
+        config,
+        connections: sorted.length,
+        users: new Set(sorted.map(connection => connection.user?.id).filter(Boolean)).size,
+        sockets: sorted,
+        serverTime: now,
     };
 }
 

@@ -1,8 +1,8 @@
 import crypto from 'node:crypto';
 
-import { AUDIENCE, BROADCAST_AUDIENCE } from '../audiences.js';
+import { AUDIENCE, BROADCAST_AUDIENCE, STATS_AUDIENCE } from '../audiences.js';
 
-export { AUDIENCE, BROADCAST_AUDIENCE };
+export { AUDIENCE, BROADCAST_AUDIENCE, STATS_AUDIENCE };
 const DEFAULT_TTL = 60;
 
 export const __metadata = {
@@ -12,7 +12,7 @@ export const __metadata = {
         effect: {
             params: {
                 claims: 'object',
-                audience: { type: 'string', optional: true, validate: { enum: [AUDIENCE, BROADCAST_AUDIENCE] } },
+                audience: { type: 'string', optional: true, validate: { enum: [AUDIENCE, BROADCAST_AUDIENCE, STATS_AUDIENCE] } },
                 ttl: { type: 'integer', optional: true, validate: { positive: true, max: 3600 } }
             }
         }

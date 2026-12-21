@@ -6,6 +6,7 @@ import runtime from '../../gell-runtime/mocha.js';
 import * as tokenSnapshot from '../../gell-wss/snapshot/token.js';
 import * as broadcastEvent from '../../gell-wss/event/broadcast.js';
 import * as signEvent from '../../gell-wss/event/sign.js';
+import * as statsSnapshot from '../../gell-wss/snapshot/stats.js';
 
 const SECRET = 'unit-test-secret';
 
@@ -239,10 +240,76 @@ describe('gell-wss', function() {
         })
     })
 
+    describe('wss.stats', function() {
+        const STATS = { service: 'gell-wss', connections: 1, users: 1, sockets: [{ id: 'c-1' }], serverTime: 5 };
+
+        beforeEach(function() {
+            const requests = this.requests = [];
+
+            this.respond = { ok: true, status: 200, body: STATS };
+            this.deps.define('wss', () => ({ url: 'wss://wss.example.com/connect', secret: SECRET }));
+            this.deps.define('fetch', () => async (url, options) => {
+                requests.push({ url, options });
+
+                if (this.respond.throws) throw this.respond.throws;
+
+                return { ok: this.respond.ok, status: this.respond.status, json: async () => this.respond.body };
+            });
+        })
+
+        it('gets the stats endpoint with a stats token for the caller', async function() {
+            const result = await statsSnapshot.api({ caller: ADMINISTRATOR, deps: this.deps });
+
+            assert.strictEqual(result.status, 'OK');
+            assert.strictEqual(result.url, 'wss://wss.example.com/connect');
+            assert.deepStrictEqual(result.sockets, [{ id: 'c-1' }]);
+            assert.strictEqual(typeof result.checkedAt, 'number');
+
+            const [{ url, options }] = this.requests;
+            const { claims } = decode(options.headers.Authorization.slice(7));
+
+            assert.strictEqual(url, 'https://wss.example.com/stats');
+            assert.strictEqual(options.method, undefined);
+            assert.strictEqual(claims.aud, 'gell-wss/stats');
+            assert.strictEqual(claims.sub, 'u-1');
+            assert.strictEqual(claims.exp - claims.iat, 30);
+        })
+
+        it('asks as system from the effect', async function() {
+            await statsSnapshot.effect({ params: {}, deps: this.deps });
+
+            const { claims } = decode(this.requests[0].options.headers.Authorization.slice(7));
+
+            assert.strictEqual(claims.sub, 'system');
+        })
+
+        it('answers UNREACHABLE when the server can not be reached', async function() {
+            this.respond.throws = Object.assign(new Error('fetch failed'), { cause: { code: 'ECONNREFUSED' } });
+
+            const result = await statsSnapshot.api({ caller: ADMINISTRATOR, deps: this.deps });
+
+            assert.strictEqual(result.status, 'UNREACHABLE');
+            assert.strictEqual(result.error, 'ECONNREFUSED');
+        })
+
+        it('rejects as 502 when the server refuses', async function() {
+            this.respond = { ok: false, status: 401, body: { error: 'token signature is invalid' } };
+
+            await assert.rejects(statsSnapshot.api({ caller: ADMINISTRATOR, deps: this.deps }), { status: 502, message: /status=401; error=token signature is invalid/ });
+        })
+
+        it('rejects as 500 when no url is configured', async function() {
+            this.deps.define('wss', () => ({ secret: SECRET }));
+
+            await assert.rejects(statsSnapshot.api({ caller: ADMINISTRATOR, deps: this.deps }), { status: 500 });
+        })
+    })
+
     describe('roles', function() {
         it('declares no roles, so an application restricts them when it registers them', function() {
             assert.strictEqual(tokenSnapshot.__metadata.triggers.api.roles, undefined);
             assert.strictEqual(broadcastEvent.__metadata.triggers.action.roles, undefined);
+            assert.strictEqual(statsSnapshot.__metadata.triggers.api.roles, undefined);
         })
     })
 })

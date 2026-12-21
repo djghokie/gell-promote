@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 
-import { DEFAULT_SERVICE, HEARTBEAT, HEARTBEAT_ACK, broadcast, respond, welcome } from './protocol.js';
+import { DEFAULT_SERVICE, HEARTBEAT, HEARTBEAT_ACK, broadcast, connectionStats, respond, stats, welcome } from './protocol.js';
 
 export const IDENTITY_HEADER = 'X-Gell-WSS-Identity';
 
@@ -16,12 +16,16 @@ export class Hub extends DurableObject {
         super(ctx, env);
 
         this.service = env.SERVICE || DEFAULT_SERVICE;
+        this.wokeAt = Date.now();
 
         this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(HEARTBEAT, HEARTBEAT_ACK));
     }
 
     async fetch(request) {
-        if (new URL(request.url).pathname === '/broadcast') return this.broadcast(request);
+        const { pathname } = new URL(request.url);
+
+        if (pathname === '/broadcast') return this.broadcast(request);
+        if (pathname === '/stats') return this.stats(request);
 
         return this.accept(request);
     }
@@ -50,6 +54,27 @@ export class Hub extends DurableObject {
         console.log(`broadcast sent (id=${message.id}; sub=${sender.sub}; delivered=${delivered}; failed=${failed})`);
 
         return json({ id: message.id, connections: sockets.length, delivered, failed, serverTime: message.serverTime });
+    }
+
+    async stats(request) {
+        const { name } = await request.json();
+
+        const connections = this.ctx.getWebSockets().map(ws => {
+            const heartbeat = this.ctx.getWebSocketAutoResponseTimestamp(ws);
+
+            return connectionStats(ws.deserializeAttachment() || {}, heartbeat ? heartbeat.getTime() : null);
+        });
+
+        return json(stats({
+            service: this.service,
+            hub: { name, id: this.ctx.id.toString(), wokeAt: this.wokeAt },
+            config: {
+                allowedOrigins: this.env.ALLOWED_ORIGINS || null,
+                allowedRoles: this.env.ALLOWED_ROLES || null,
+            },
+            connections,
+            now: Date.now(),
+        }));
     }
 
     async accept(request) {
@@ -81,7 +106,7 @@ export class Hub extends DurableObject {
         const { reply, connection } = respond(raw, { ...current, connections: this.ctx.getWebSockets().length }, receivedAt);
 
         const { connections, ...attachment } = connection;
-        ws.serializeAttachment(attachment);
+        ws.serializeAttachment({ ...attachment, lastMessageAt: receivedAt });
         ws.send(JSON.stringify(reply));
     }
 
