@@ -1,12 +1,9 @@
-const assert = require('assert');
+const { Registry } = require('gell-registry');
 
-const registry = require('./domain/registry');
-
-/**
- * WIP: this won't work as the webpack require.context feature needs literals passed to it
- */
 module.exports = function discoverModules(paths=[], require) {
-    const registry_ = registry.materialize();
-
-    return registry_;
+    return {
+        types: new Registry(m => m.model.name),
+        events: new Registry(m => m.__metadata.name),
+        snapshots: new Registry(m => m.__metadata.name),
+    };
 }

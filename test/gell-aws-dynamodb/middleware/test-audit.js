@@ -5,9 +5,9 @@ const init = require('gell/future/init');
 
 const runtime = require('../../../gell-runtime/mocha');
 
-const resolver = require('gell-session/dispatch/resolver');
+const resolver = require('../../../gell-stereotype/dispatch/resolver');
 
-const eventType = require('../../../gell-session/domain/event');
+const eventType = require('gell-session/domain/event');
 
 const MockStore = require('gell-aws-dynamodb/mock/store');
 

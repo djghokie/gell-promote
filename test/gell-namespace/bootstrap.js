@@ -1,12 +1,9 @@
 const sessionQueries = require('gell-session/dynamodb/queries');
-const activeQueries = require('gell-session/dynamodb/active/queries');
-const activityQueries = require('gell-session/dynamodb/activity/queries');
 
 const MockStore = require('gell-aws-dynamodb/mock/store');
-const queryWrapper = require('gell-aws-dynamodb/query-wrapper');
 
-const tenant = require('../../gell-namespace/domain/tenant');
-const application = require('../../gell-namespace/domain/application');
+const tenant = require('gell-namespace/domain/tenant');
+const application = require('gell-namespace/domain/application');
 
 function setupTypes() {
     this.registerType(tenant);
@@ -20,12 +17,8 @@ function configureEvents() {
 }
 
 function setupStore() {
-    const store = new MockStore();
-    Object.assign(store.namedQueries,
-        queryWrapper.ut(sessionQueries),
-        queryWrapper.ut(activeQueries),
-        queryWrapper.ut(activityQueries),
-    );
+    const store = new MockStore('id', undefined, this.deps);
+    [sessionQueries].forEach(mod => store.queries.registerModule(mod));
     
     this.deps.define('store', store);
     this.store = store;

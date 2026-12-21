@@ -2,17 +2,17 @@ const assert = require('assert');
 
 const { init } = require('gell/future');
 const runtime = require('../../../gell-runtime/mocha');
-const resolver = require('gell-session/dispatch/resolver');
+const resolver = require('../../../gell-stereotype/dispatch/resolver');
 
-const MockStore = require('../../../gell-aws-dynamodb/mock/store');
-const bus = require('../../../gell-dispatch/bus');
-const attributes = require('../../../gell-dispatch/middleware/attributes');
-const { Types } = require('../../../gell-discover/domain/types');
-const browser = require('../../../gell-web/domain/browser');
+const MockStore = require('gell-aws-dynamodb/mock/store');
+const bus = require('gell-dispatch/bus');
+const attributes = require('gell-dispatch/middleware/attributes');
+const { Types } = require('gell-registry/types');
+const browser = require('gell-web/domain/browser');
 
-const tenant = require('../../../gell-namespace/domain/tenant');
+const tenant = require('gell-namespace/domain/tenant');
 
-const tenantMiddleware = require('../../../gell-namespace/middleware/tenant');
+const tenantMiddleware = require('gell-namespace/middleware/tenant');
 
 const TENANT_ID = 'TEST:TENANT';
 
@@ -47,7 +47,7 @@ describe('tenant context middleware', function() {
         const types = new Types();
         types.register(tenant.TYPE, tenant.model);
 
-        const store = new MockStore('type', 'id');
+        const store = new MockStore('type', 'id', this.deps);
 
         this.deps.define('types', types);
         this.deps.define('store', store);

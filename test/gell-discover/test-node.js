@@ -1,67 +1,78 @@
 const assert = require('assert');
-const _ = require('lodash');
 
 const discover = require('../../gell-discover/node');
 
-const PATH_TEST_MODULES = `${__dirname}/modules`
+const event = require('./modules/event');
+const snapshot = require('./modules/snapshot');
+const type = require('./modules/type');
+
+const PATH_TEST_MODULES = `${__dirname}/modules`;
+const PATH_EXTRA_MODULES = `${__dirname}/modules-extra`;
 
 describe('module discovery', function() {
-    beforeEach(function() {
-    })
 
-    describe('base cases', function() {
-        beforeEach(function() {
-        })
-    
-        it('no paths', function() {
-            const registry_ = discover();
+    it('no paths', function() {
+        const { types, events, snapshots } = discover();
 
-            const registry$ = registry_.snapshot();
-
-            assert.deepStrictEqual(registry$, { type: 'GELL#REGISTRY' });
-        })
+        assert.deepStrictEqual(types.snapshot(), {});
+        assert.deepStrictEqual(events.snapshot(), {});
+        assert.deepStrictEqual(snapshots.snapshot(), {});
     })
 
     describe('test modules', function() {
+        let registries;
+
         beforeEach(function() {
-        })
-    
-        it('discovers event correctly', function() {
-            const registry_ = discover([PATH_TEST_MODULES]);
-
-            // console.debug('#####', registry_.snapshot());
-
-            const event$ = registry_.snapshotAttribute('unittest.event');
-
-            assert.strictEqual(event$.name, 'unittest.event');
+            registries = discover([PATH_TEST_MODULES]);
         })
 
-        it('stores event module with registry', async function() {
-            const registry_ = discover([PATH_TEST_MODULES]);
+        it('registers action modules as events', function() {
+            const { events } = registries;
 
-            const { __events } = registry_;
-
-            assert.strictEqual(Object.keys(__events).length, 1);
+            assert.strictEqual(events.get('unittest.event'), event);
+            assert.deepStrictEqual(Array.from(events.names()), ['unittest.event']);
         })
 
-        it('discovers type correctly', function() {
-            const registry_ = discover([PATH_TEST_MODULES]);
+        it('registers api modules as snapshots', function() {
+            const { events, snapshots } = registries;
 
-            // console.debug('#####', registry_.snapshot());
-
-            const type$ = registry_.snapshotAttribute('UNITTEST#TYPE');
-
-            assert.strictEqual(type$.name, 'UNITTEST#TYPE');
+            assert.strictEqual(snapshots.get('unittest.snapshot'), snapshot);
+            assert.deepStrictEqual(Array.from(snapshots.names()), ['unittest.snapshot']);
+            assert.strictEqual(events.get('unittest.snapshot'), undefined);
         })
 
-        it('discovers snapshot correctly', function() {
-            const registry_ = discover([PATH_TEST_MODULES]);
+        it('registers type modules by model name', function() {
+            const { types } = registries;
 
-            // console.debug('#####', registry_.snapshot());
-
-            const type$ = registry_.snapshotAttribute('unittest.snapshot');
-
-            assert.strictEqual(type$.name, 'unittest.snapshot');
+            assert.strictEqual(types.get('UNITTEST#TYPE'), type);
+            assert.deepStrictEqual(Array.from(types.names()), ['UNITTEST#TYPE']);
         })
+    })
+
+    describe('other modules', function() {
+        let registries;
+
+        beforeEach(function() {
+            registries = discover([PATH_EXTRA_MODULES]);
+        })
+
+        it('registers a module with action and api as an event and a snapshot', function() {
+            const { events, snapshots } = registries;
+
+            assert.deepStrictEqual(Array.from(events.names()), ['unittest.both']);
+            assert.deepStrictEqual(Array.from(snapshots.names()), ['unittest.both']);
+        })
+
+        it('skips effect-only modules, unnamed metadata, untyped and nameless types, and helpers', function() {
+            const { types } = registries;
+
+            assert.deepStrictEqual(Array.from(types.names()), []);
+        })
+    })
+
+    it('lists a module discovered twice once', function() {
+        const { events } = discover([PATH_TEST_MODULES, PATH_TEST_MODULES]);
+
+        assert.deepStrictEqual(Array.from(events.names()), ['unittest.event']);
     })
 })

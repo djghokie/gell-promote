@@ -1,127 +1,68 @@
 const assert = require('assert');
-const _ = require('lodash');
 
-const middleware = require('../../../gell-dispatch/middleware/arguments');
+const { compile } = require('gell-domain/type/compiler');
 
-describe('arguments middleware', function() {
-    let event, resume, resumed;
+const argumentsMiddleware = require('../../../gell-dispatch/middleware/arguments');
 
-    beforeEach(function() {
-        event = {
-            __invocationSpec: {
-                route: 'unittest.event',
-                triggerSpec: {
-                    params: {}
-                }
-            },
-            params: {}
-        };
+const lower = { name: 'lower', extends: 'string', rules: {}, default: [], coerce: val => typeof val === 'string' ? val.trim().toLowerCase() : val };
 
-        resume = function() {
-            resumed = true;
-        }
+const middleware = argumentsMiddleware(compile([lower]));
 
-        resumed = false;
+const logger = { info: () => {} };
+const deps = { resolveSingle: () => logger };
+
+function dispatch(params, values) {
+    let received;
+
+    const event = { params: values, deps, __invocationSpec: { route: 'test.event#action', triggerSpec: { params } } };
+
+    middleware(event, e => { received = e; });
+
+    return received;
+}
+
+describe('gell-dispatch arguments middleware (promoted)', function() {
+    it('hands the handler its params coerced by their types', function() {
+        const { params } = dispatch({ count: 'number', active: 'boolean', code: 'lower' }, { count: '2', active: 'true', code: ' ABC ' });
+
+        assert.deepStrictEqual(params, { count: 2, active: true, code: 'abc' });
     })
 
-    describe('no parameters', function() {
-        beforeEach(function() {
-        })
-    
-        it('does not fail', async function() {
-            await middleware(event, resume);
+    it('passes undeclared params as sent', function() {
+        const { params } = dispatch({ count: 'number' }, { count: '2', extra: '3' });
 
-            assert(resumed);
-        })
+        assert.deepStrictEqual(params, { count: 2, extra: '3' });
     })
 
-    describe('string parameter', function() {
-        beforeEach(function() {
-            event.__invocationSpec.triggerSpec.params.message = {
-                type: 'string'
-            }
-        })
+    it('leaves an omitted optional param out', function() {
+        const { params } = dispatch({ count: { type: 'number', optional: true } }, {});
 
-        it('fails if argument is not a string', async function() {
-            event.params.message = 7;
+        assert.deepStrictEqual(params, {});
+    })
 
-            try {
-                await middleware(event, resume);
+    it('leaves the caller\'s params object unchanged', function() {
+        const values = { count: '2' };
 
-                assert.fail('should have thrown exception');
-            } catch (e) {
-                assert.strictEqual(e.name, 'ParameterValidationError');
-                assert.strictEqual(e.parameter, 'message');
-                assert.strictEqual(e.message, 'call to event trigger (route="unittest.event") has argument (name="message") that is not of type (type="string")');
-            }
+        dispatch({ count: 'number' }, values);
 
-            assert(!resumed);
-        })
+        assert.deepStrictEqual(values, { count: '2' });
+    })
 
-        it('fails if required argument is not provided', async function() {
-            try {
-                await middleware(event, resume);
+    it('throws one 400 listing every failure', function() {
+        assert.throws(() => dispatch({ count: 'number', name: 'string' }, { count: 'x' }), e => {
+            assert.strictEqual(e.name, 'ParameterValidationError');
+            assert.strictEqual(e.status, 400);
+            assert.deepStrictEqual(e.errors.map(({ parameter, rule }) => [parameter, rule]), [['count', 'isNumber'], ['name', 'required']]);
+            return true;
+        });
+    })
 
-                assert.fail('should have thrown exception');
-            } catch (e) {
-                assert.strictEqual(e.name, 'RequiredParameterError');
-            }
+    it('passes an event without invocation metadata through unchanged', function() {
+        const event = { params: { count: '2' }, deps };
+        let received;
 
-            assert(!resumed);
-        })
+        middleware(event, e => { received = e; });
 
-        describe('optional', function() {
-            beforeEach(function() {
-                event.__invocationSpec.triggerSpec.params.message.optional = true;
-            })
-
-            it('does not fail if argument is not provided', async function() {
-                await middleware(event, resume);
-
-                assert(resumed);
-            })
-
-            it('does not fail if argument is provided', async function() {
-                event.params.message = 'gello';
-
-                await middleware(event, resume);
-
-                assert(resumed);
-            })
-
-            it('fails if argument is not a string', async function() {
-                event.params.message = 7;
-
-                try {
-                    await middleware(event, resume);
-
-                    assert.fail('should have thrown exception');
-                } catch (e) {
-                    assert.strictEqual(e.name, 'ParameterValidationError');
-                }
-
-                assert(!resumed);
-            })
-        })
-
-        describe('max length', function() {
-            beforeEach(function() {
-                event.__invocationSpec.triggerSpec.params.message.maxLength = 10;
-                event.params.message = 'gello world!';
-            })
-
-            it('fails if argument is too long', async function() {
-                try {
-                    await middleware(event, resume);
-
-                    assert.fail('should have thrown exception');
-                } catch (e) {
-                    // console.debug('#####', e);
-                    assert.strictEqual(e.name, 'ParameterValidationError');
-                }
-
-                assert(!resumed);
-            })
-        })
+        assert.strictEqual(received, event);
     })
 })

@@ -4,17 +4,22 @@ const _ = require('lodash');
 const { init } = require('gell/future');
 
 const DependencyContainer = require('gell-dependency/container');
-const discover = require('gell-promote/gell-discover/node');
-const { Types } = require('../gell-discover/domain/types');
+const discover = require('../gell-discover/node');
+const { Types } = require('gell-registry/types');
 
 const { runtimeLogger } = require('gell-runtime/logger');
 
-const bus = require('../gell-dispatch/bus');
+const bus = require('gell-dispatch/bus');
 const resolver = require('../gell-stereotype/dispatch/resolver');
 const stereotypeMiddleware = require('../gell-stereotype/middleware/extension');
-const attributeMiddleware = require('../gell-dispatch/middleware/attributes');
-const argumentMiddleware = require('../gell-dispatch/middleware/arguments');
-const transactionMiddleware = require('../gell-aws-dynamodb/middleware/transaction');
+const attributeMiddleware = require('gell-dispatch/middleware/attributes');
+const argumentMiddleware = require('gell-dispatch/middleware/arguments');
+const transactionMiddleware = require('gell-aws-dynamodb/middleware/transaction');
+
+const { compile } = require('gell-domain/type/compiler');
+
+// NOTE: a unit test app's compiled param types: the standard types (an app compiles its own, see deps TYPES)
+const TYPES = compile();
 
 /**
  * Mocha runtime for unit tests: dispatches events the way a Next.js app's API routes do
@@ -45,7 +50,8 @@ const transactionMiddleware = require('../gell-aws-dynamodb/middleware/transacti
 exports.MIDDLEWARE = [
     stereotypeMiddleware,
     attributeMiddleware,
-    argumentMiddleware,
+    // NOTE: the app provides the param types; a unit test app has the standard types
+    argumentMiddleware(TYPES),
     transactionMiddleware,
 ];
 
@@ -63,6 +69,9 @@ exports.beforeAll = function() {
         logger,
 
         types: this.types,
+
+        // NOTE: the app's compiled param types, for code that validates against them (e.g. a store's named queries)
+        TYPES,
 
         // NOTE: regular routes resolve in the catalogs above; stereotyped routes (EXTENSION$stereotype.event#trigger)
         // through the stereotypes dependency (optional; see gell-stereotype/ut/mocha)
@@ -97,12 +106,10 @@ exports.beforeAll = function() {
     }
 
     this.discover = function(...paths) {
-        const registry_ = discover(paths);
-    
-        const { __events: events={}, __snapshots: snapshots={} } = registry_;
+        const { events, snapshots } = discover(paths);
 
-        Object.assign(this.events, events);
-        Object.assign(this.snapshots, snapshots);
+        Object.assign(this.events, events.snapshot());
+        Object.assign(this.snapshots, snapshots.snapshot());
     }
 
     this.action = function(arg) {

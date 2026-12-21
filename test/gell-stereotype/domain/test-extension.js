@@ -5,8 +5,8 @@ const javascript = require('gell-domain/binding/javascript');
 const { Stereotypes } = require('../../../gell-stereotype/domain/stereotypes');
 const { resolveType } = require('../../../gell-stereotype/util/extension');
 
-const namespace = require('../../../gell-namespace/stereotype/namespace');
-const application = require('../../../gell-namespace/stereotype/application');
+const namespace = require('gell-namespace/stereotype/namespace');
+const application = require('gell-namespace/stereotype/application');
 
 const THING_MODEL = { attributes: { name: { type: 'string' } } };
 const THING = { name: 'thing', types: { 'UNITTEST#THING': { model: THING_MODEL } } };

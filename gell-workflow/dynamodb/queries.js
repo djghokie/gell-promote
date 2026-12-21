@@ -1,4 +1,4 @@
-const user = require('gell-web/domain/user');
+const user = require('gell-user/domain/user');
 
 exports['workflows.status'] = {
     name: 'workflows.status',

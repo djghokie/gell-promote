@@ -1,4 +1,4 @@
-const { Stereotypes } = require('gell-promote/gell-stereotype/domain/stereotypes');
+const { Stereotypes } = require('../domain/stereotypes');
 
 exports.beforeEach = function() {
     this.stereotypes = new Stereotypes();
@@ -24,12 +24,10 @@ exports.beforeEach = function() {
     }
 
     this.discover = function(...paths) {
-        const registry_ = discover(paths);
-    
-        const { __events: events={}, __snapshots: snapshots={} } = registry_;
+        const { events, snapshots } = discover(paths);
 
-        Object.assign(this.events, events);
-        Object.assign(this.snapshots, snapshots);
+        Object.assign(this.events, events.snapshot());
+        Object.assign(this.snapshots, snapshots.snapshot());
     }
 
     this.action = function(arg) {

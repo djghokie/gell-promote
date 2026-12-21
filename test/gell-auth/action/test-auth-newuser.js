@@ -5,7 +5,7 @@ const runtime = require('../../../gell-runtime/mocha');
 
 const bootstrap = require('../bootstrap');
 
-const tenant = require('../../../gell-namespace/domain/tenant');
+const tenant = require('gell-namespace/domain/tenant');
 
 const auth = require('../../../gell-auth/action/auth-newuser');
 

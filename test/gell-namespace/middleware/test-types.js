@@ -3,13 +3,13 @@ const _ = require('lodash');
 
 const { init } = require('gell/future');
 const runtime = require('../../../gell-runtime/mocha');
-const resolver = require('gell-session/dispatch/resolver');
+const resolver = require('../../../gell-stereotype/dispatch/resolver');
 
-const bus = require('../../../gell-dispatch/bus');
-const { Types } = require('../../../gell-discover/domain/types');
-const browser = require('../../../gell-web/domain/browser');
+const bus = require('gell-dispatch/bus');
+const { Types } = require('gell-registry/types');
+const browser = require('gell-web/domain/browser');
 
-const typesMiddleware = require('../../../gell-namespace/middleware/types');
+const typesMiddleware = require('gell-namespace/middleware/types');
 
 const TYPE = 'UNITTEST#ITEM';
 const model = { attributes: { type: { type: 'string', default: TYPE } } };

@@ -1,11 +1,11 @@
 const assert = require('assert');
 
-const runtime = require('gell-runtime/mocha');
+const runtime = require('../../gell-runtime/mocha');
 
-const MockStore = require('../../gell-aws-dynamodb/mock/store');
+const MockStore = require('gell-aws-dynamodb/mock/store');
 const discover = require('../../gell-discover/node');
-const { Types } = require('../../gell-discover/domain/types');
-const browser = require('../../gell-web/domain/browser');
+const { Types } = require('gell-registry/types');
+const browser = require('gell-web/domain/browser');
 
 const document = require('../../gell-document/domain/document');
 const documentSnapshot = require('../../gell-document/snapshot/document');
@@ -19,21 +19,21 @@ describe('gell-document', function() {
         const types = new Types();
         types.register(document.TYPE, document.model, 'TENANT');
 
-        const store = new MockStore('type', 'id');
+        const store = new MockStore('type', 'id', this.deps);
 
         this.deps.define('types', types);
         this.deps.define('store', store);
         this.deps.alias('store', 'sessionStore');
         this.store = store;
 
-        const { __events: events } = discover([`${__dirname}/../../gell-document`]);
-        Object.keys(events).forEach(name => this.events[name] = events[name]);
+        const { events } = discover([`${__dirname}/../../gell-document`]);
+        Object.assign(this.events, events.snapshot());
 
         this.operator_ = browser.materialize({ userId: 'operator@example.com' });
     })
 
     function saveDocument(params) {
-        return this.dispatch({
+        return this.action({
             route: 'document.save#action',
             caller: this.operator_,
             params,

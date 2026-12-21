@@ -1,8 +1,8 @@
 const assert = require('assert');
 const _ = require('lodash');
 
-const userLookup = require('../../gell-web/user/snapshot/user');
-const memberLookup = require('../../gell-web/member/snapshot/member');
+const userLookup = require('../../gell-user/snapshot/lookup');
+const memberLookup = require('gell-user/member/snapshot/member');
 
 /**
  * Exposes the USER's identity in the token
@@ -13,6 +13,7 @@ function setIdentity(token, user$) {
     token.sub = user$.id;
     token.userId = user$.userId;
     token.email = user$.email;
+    token.displayName = user$.displayName;
     token.applicationId = user$.parentId;
 }
 
@@ -105,6 +106,12 @@ module.exports = function(application, deps) {
             if (user_) setIdentity(token, user_.snapshot());
         } else if (user) {
             setIdentity(token, user);
+        }
+
+        if (trigger === 'update' && token.userId) {
+            const user_ = await userLookup.effect({ params: { userId: token.userId }, context: { application }, deps });
+
+            if (user_) token.displayName = user_.snapshotAttribute('displayName');
         }
 
         if (trigger === 'update' && session && 'tenantId' in session) {
