@@ -10,6 +10,11 @@ const model = {
             type: 'string',
             default: TYPE
         },
+        timeZone: {
+            type: 'string',
+            editable: true,
+            description: 'IANA time zone the TENANT operates in (e.g. America/New_York); requests may override it'
+        },
     }
 }
 

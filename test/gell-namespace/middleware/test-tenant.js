@@ -10,9 +10,9 @@ const attributes = require('gell-dispatch/middleware/attributes');
 const { Types } = require('gell-registry/types');
 const browser = require('gell-web/domain/browser');
 
-const tenant = require('gell-namespace/domain/tenant');
+const tenant = require('../../../gell-namespace/domain/tenant');
 
-const tenantMiddleware = require('gell-namespace/middleware/tenant');
+const tenantMiddleware = require('../../../gell-namespace/middleware/tenant');
 
 const TENANT_ID = 'TEST:TENANT';
 
@@ -52,7 +52,7 @@ describe('tenant context middleware', function() {
         this.deps.define('types', types);
         this.deps.define('store', store);
 
-        await store.save(tenant.materialize({ id: TENANT_ID, name: 'Test Tenant' }));
+        await store.save(tenant.materialize({ id: TENANT_ID, name: 'Test Tenant', timeZone: 'America/New_York' }));
 
         middleware = tenantMiddleware(tenantIdOf);
         resumed = undefined;
@@ -75,6 +75,12 @@ describe('tenant context middleware', function() {
             assert(tenant_, 'tenant_ should be on the context');
             assert.strictEqual(tenant_.snapshotAttribute('id'), TENANT_ID);
             assert.strictEqual(tenant_.snapshotAttribute('name'), 'Test Tenant');
+        })
+
+        it('keeps the TENANT time zone', async function() {
+            await middleware(this.event(TENANT_ID), resume);
+
+            assert.strictEqual(resumed.context.tenant_.snapshotAttribute('timeZone'), 'America/New_York');
         })
 
         it('uses a custom context key', async function() {
