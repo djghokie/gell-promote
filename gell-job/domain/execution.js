@@ -20,6 +20,10 @@ const model = {
             default: TYPE
         },
         jobName: 'string',
+        params: {
+            type: 'object',
+            description: "the job's inputs (gell.job.start params)"
+        },
         errorMessage: 'string',
         status: {
             type: 'string',
